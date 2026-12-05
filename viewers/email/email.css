@@ -1,0 +1,212 @@
+.email {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 24px 40px;
+}
+
+.email .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.email .crumb + .crumb::before {
+  content: '›';
+  margin-right: 4px;
+  color: var(--pav-muted);
+}
+
+.email button.crumb {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--pav-accent);
+}
+
+.email .crumb.current {
+  font-weight: 600;
+}
+
+.email h1 {
+  font-size: 22px;
+  margin: 4px 0 12px;
+}
+
+.email dl {
+  margin: 0;
+}
+
+.email .row {
+  display: flex;
+  gap: 12px;
+}
+
+.email dt {
+  width: 80px;
+  flex-shrink: 0;
+  color: var(--pav-muted);
+}
+
+.email dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.email .error {
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.email .attachments ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  border: 1px solid var(--pav-border);
+  border-radius: 8px;
+}
+
+.email .attachments li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 12px;
+}
+
+.email .attachments li + li {
+  border-top: 1px solid var(--pav-border);
+}
+
+.email .attachments .name {
+  font-weight: 500;
+}
+
+.email .attachments .buttons {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.email .preview {
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--pav-bg-weak);
+  border-radius: 8px;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.email .preview img {
+  max-width: 100%;
+}
+
+.email .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 20px 0 0;
+  border-bottom: 1px solid var(--pav-border);
+}
+
+.email .tabs button {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  padding: 6px 12px;
+}
+
+.email .tabs button.active {
+  border-bottom-color: var(--pav-accent);
+  font-weight: 600;
+}
+
+.email .panel {
+  margin-top: 16px;
+}
+
+.email pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 13px/1.5 ui-monospace, monospace;
+  margin: 16px 0 0;
+}
+
+.email .notice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pav-warn) 15%, var(--pav-bg));
+}
+
+.email .message-frame {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  margin-top: 16px;
+  border: 1px solid var(--pav-border);
+  border-radius: 8px;
+  /* Emails are designed for a white background, whatever the theme. */
+  background: #fff;
+}
+
+.email .auth-card {
+  border: 1px solid var(--pav-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.email .auth-card .meaning {
+  margin: 0 0 4px 94px;
+  font-size: 12px;
+  color: var(--pav-muted);
+}
+
+.email .auth-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+
+.email .badge {
+  display: inline-block;
+  min-width: 90px;
+  font-weight: 600;
+  color: var(--pav-warn);
+}
+
+.email .badge.pass {
+  color: var(--pav-pass);
+}
+
+.email .badge.fail,
+.email .badge.softfail,
+.email .badge.permerror,
+.email .badge.temperror {
+  color: var(--pav-fail);
+}
+
+.email table.headers {
+  border-collapse: collapse;
+  width: 100%;
+  font: 12px/1.5 ui-monospace, monospace;
+}
+
+.email table.headers th,
+.email table.headers td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--pav-border);
+  word-break: break-word;
+}
+
+.email table.headers th {
+  white-space: nowrap;
+  color: var(--pav-muted);
+  font-weight: 500;
+}

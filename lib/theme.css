@@ -1,0 +1,54 @@
+/* Proton's theme variables where they exist (inside Proton), plain colours elsewhere. */
+.pav {
+  --pav-bg: var(--background-norm, #ffffff);
+  --pav-bg-weak: var(--background-weak, #f6f6f9);
+  --pav-fg: var(--text-norm, #1d1d22);
+  --pav-muted: var(--text-weak, #6b6b78);
+  --pav-border: var(--border-norm, #e2e2e8);
+  --pav-accent: var(--interaction-norm, #6d4aff);
+  --pav-hover: var(--interaction-default-hover, rgba(0, 0, 0, 0.05));
+  --pav-pass: var(--signal-success, #1a7f37);
+  --pav-fail: var(--signal-danger, #c62828);
+  --pav-warn: var(--signal-warning, #b07800);
+  color: var(--pav-fg);
+  font: 14px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pav {
+    --pav-bg: var(--background-norm, #17171c);
+    --pav-bg-weak: var(--background-weak, #202028);
+    --pav-fg: var(--text-norm, #e8e8ee);
+    --pav-muted: var(--text-weak, #9a9aa8);
+    --pav-border: var(--border-norm, #2e2e38);
+    --pav-accent: var(--interaction-norm, #9a82ff);
+    --pav-hover: var(--interaction-default-hover, rgba(255, 255, 255, 0.06));
+    --pav-pass: var(--signal-success, #4cc26a);
+    --pav-fail: var(--signal-danger, #ff6b6b);
+    --pav-warn: var(--signal-warning, #e0b84a);
+  }
+}
+
+.pav *,
+.pav *::before,
+.pav *::after {
+  box-sizing: border-box;
+}
+
+.pav button {
+  font: inherit;
+  color: inherit;
+  background: var(--pav-bg-weak);
+  border: 1px solid var(--pav-border);
+  border-radius: 8px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.pav button:hover {
+  background: var(--pav-hover);
+}
+
+.pav .muted {
+  color: var(--pav-muted);
+}
