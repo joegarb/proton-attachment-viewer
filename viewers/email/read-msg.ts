@@ -5,8 +5,7 @@ import PostalMime, { type Mailbox } from 'postal-mime';
 import { deEncapsulateSync } from 'rtf-stream-parser';
 import type { EmailAttachment, EmailMessage } from './model';
 
-// rtf-stream-parser expects Node's global Buffer. Setting it here only affects the
-// extension's own scripts, not Proton's page.
+// rtf-stream-parser expects Node's global Buffer.
 globalThis.Buffer ??= Buffer;
 
 // msgreader is CommonJS. Node hands us its default export directly; the browser bundle

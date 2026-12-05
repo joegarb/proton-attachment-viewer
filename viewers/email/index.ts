@@ -7,7 +7,7 @@ import { authResults, explain } from './authentication-results';
 import css from './email.css?inline';
 import { buildSrcdoc, hasRemoteContent } from './html';
 import { formatAddress, type EmailAttachment, type EmailMessage } from './model';
-import { readers } from './readers';
+import { readInBackground } from './read-in-background';
 import { decodeText } from './text';
 
 type Tab = 'message' | 'text' | 'auth' | 'headers' | 'source';
@@ -38,9 +38,7 @@ class EmailView {
   ) {}
 
   async open(filename: string, bytes: Uint8Array, type: FileType) {
-    const read = readers[type.id];
-    if (!read) throw new Error(`No email reader for ${type.id}`);
-    this.stack.push({ filename, email: await read(bytes) });
+    this.stack.push({ filename, email: await readInBackground(type.id, bytes) });
     this.reset();
   }
 
