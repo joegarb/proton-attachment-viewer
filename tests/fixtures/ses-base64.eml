@@ -1,0 +1,32 @@
+Return-Path: <bounce@mail.northbridge.example>
+Authentication-Results: mx.example.net;
+ spf=pass (sender IP is 192.0.2.10) smtp.mailfrom=mail.northbridge.example;
+ dkim=pass header.d=northbridge.example header.s=sel1;
+ dmarc=pass action=none header.from=northbridge.example
+ARC-Authentication-Results: i=1; mx.example.net; spf=pass smtp.mailfrom=mail.northbridge.example; dkim=pass header.d=northbridge.example; dmarc=pass header.from=northbridge.example
+From: Northbridge Council <repairs@northbridge.example>
+To: Test Resident <resident@example.org>
+Reply-To: housing@northbridge.example
+Subject: Repair appointment booked
+Date: Tue, 03 Nov 2026 09:15:00 +0000
+Message-ID: <ses-1@northbridge.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-1"
+
+--alt-1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: base64
+
+WW91ciByZXBhaXIgaGFzIGJlZW4gYm9va2VkIGZvciBUdWVzZGF5LgpodHRwczovL3d3dy5ub3J0
+aGJyaWRnZS5leGFtcGxlL3JlcGFpcnM/cmVmPTQyCg==
+--alt-1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGhlYWQ+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0PjwvaGVhZD48Ym9keT4KPHA+WW91
+ciByZXBhaXIgaGFzIGJlZW4gYm9va2VkIGZvciBUdWVzZGF5LjwvcD4KPHA+PGEgaHJlZj0iaHR0
+cHM6Ly93d3cubm9ydGhicmlkZ2UuZXhhbXBsZS9yZXBhaXJzP3JlZj00MiI+d3d3Lm5vcnRoYnJp
+ZGdlLmV4YW1wbGUvcmVwYWlyczwvYT48L3A+CjxwPjxhIGhyZWY9IiN0b3AiPkJhY2sgdG8gdG9w
+PC9hPjwvcD4KPGltZyBzcmM9Imh0dHBzOi8vdHJhY2tlci5leGFtcGxlLmNvbS9vcGVuLmdpZiIg
+d2lkdGg9IjEiIGhlaWdodD0iMSI+CjwvYm9keT48L2h0bWw+
+--alt-1--
