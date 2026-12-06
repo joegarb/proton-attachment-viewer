@@ -59,6 +59,7 @@ npm run dev           # Chrome, reloads on change
 npm run dev:firefox   # Firefox
 npm test
 npm run compile       # type check
+npm run lint:firefox  # Firefox's add-on checks, after build:firefox
 ```
 
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
