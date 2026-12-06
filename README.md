@@ -13,6 +13,8 @@ To see which types Proton previews itself, look at `isPreviewAvailable` in Proto
 
 ## Privacy and safety
 
+See also the [privacy policy](PRIVACY.md).
+
 - **No network requests.** The extension never contacts any server, Proton's or anyone else's. There's no analytics or tracking.
 - **Nothing is sent or stored.** Files are read inside the extension and dropped when you close the viewer.
 - **Access to `mail.proton.me` only.** It asks for no other permissions, and can't see your other tabs or browsing.
@@ -63,6 +65,12 @@ npm run lint:firefox  # Firefox's add-on checks, after build:firefox
 ```
 
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
+
+`store/` holds the icon source, the store listing text and screenshots.
+
+## Support the project
+
+If it's useful to you, you can [buy me a coffee](https://buymeacoffee.com/joegarb).
 
 ## Trademarks
 
