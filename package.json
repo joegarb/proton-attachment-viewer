@@ -20,12 +20,16 @@
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.1.5",
+    "vite-plugin-node-polyfills": "^0.28.0",
     "vitest": "^5.1.2",
     "web-ext": "^10.9.0",
     "wxt": "^0.21.3"
   },
   "dependencies": {
-    "postal-mime": "^4.2.1"
+    "@kenjiuno/decompressrtf": "^0.1.4",
+    "@kenjiuno/msgreader": "^1.29.0",
+    "postal-mime": "^4.2.1",
+    "rtf-stream-parser": "^4.0.0"
   },
   "license": "MIT"
 }

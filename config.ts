@@ -8,4 +8,5 @@ export interface FileType {
 
 export const FILE_TYPES: FileType[] = [
   { id: 'eml', extensions: ['.eml'], mimeTypes: ['message/rfc822'] },
+  { id: 'msg', extensions: ['.msg'], mimeTypes: ['application/vnd.ms-outlook'] },
 ];
