@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script>
+// Draws one store screenshot (1280x800) from a Proton screenshot; make.mjs opens it as slides.html?<n>.
+// crop, blur and patch are in CSS pixels of a 1280x800 window taken at 2x; everything else is in slide pixels.
+const SLIDES = {
+  1: { label: 'IN PROTON MAIL', title: 'Preview attached emails',
+       text: '.eml and .msg attachments open right in Proton, instead of downloading.',
+       crop: { x: 656, y: 95, w: 577, h: 360 }, width: 872,
+       // From and To addresses
+       blur: [{ x: 747, y: 167, w: 217, h: 20 }, { x: 730, y: 190, w: 130, h: 21 }],
+       // The start of "1 file attached" pokes out from under the tooltip: repeat a clean row from above over it.
+       patch: { x: 675, y: 378, w: 20, h: 19, row: 376 },
+       callout: { ring: { x: 248, y: 666, w: 276, h: 72 }, text: 'Preview instead of Download', x: 596, y: 702 } },
+  2: { label: 'THE WHOLE EMAIL', title: 'See it as it was sent',
+       text: 'Formatted message, plain text, headers and source. Remote content stays blocked until you allow it.',
+       crop: { x: 153, y: 63, w: 973, h: 736 }, width: 1196 },
+  3: { label: 'AUTHENTICATION', title: 'See how it was authenticated',
+       text: 'SPF, DKIM and DMARC results recorded by each server it passed through.',
+       crop: { x: 153, y: 63, w: 973, h: 435 }, width: 1196 },
+};
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const ORANGE = '#FF8F45', BAR = 30, TOP = 236;
+
+window.result = new Promise((resolve) => {
+  const n = location.search.slice(1);
+  const s = SLIDES[n];
+  const img = new Image();
+  img.onload = () => {
+    const k = img.naturalWidth / 1280;
+    let src = img;
+    if (s.patch) {
+      const { x, y, w, h, row } = s.patch;
+      src = document.createElement('canvas');
+      src.width = img.naturalWidth; src.height = img.naturalHeight;
+      const pg = src.getContext('2d');
+      pg.drawImage(img, 0, 0);
+      pg.drawImage(img, x * k, row * k, w * k, 1, x * k, y * k, w * k, h * k);
+    }
+
+    const c = document.getElementById('c');
+    c.width = 1280; c.height = 800;
+    const g = c.getContext('2d');
+
+    const bg = g.createLinearGradient(0, 0, 1280, 800);
+    bg.addColorStop(0, '#2A2540'); bg.addColorStop(1, '#15121F');
+    g.fillStyle = bg; g.fillRect(0, 0, 1280, 800);
+    const glow = g.createRadialGradient(640, 640, 0, 640, 640, 620);
+    glow.addColorStop(0, 'rgba(255,122,26,.22)'); glow.addColorStop(1, 'rgba(255,122,26,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 1280, 800);
+
+    g.textAlign = 'center';
+    g.fillStyle = ORANGE; g.font = `700 15px ${FONT}`; g.letterSpacing = '3px';
+    g.fillText(s.label, 640, 78);
+    g.letterSpacing = '0px';
+    g.fillStyle = '#fff'; g.font = `700 42px ${FONT}`;
+    g.fillText(s.title, 640, 132);
+    g.fillStyle = '#B4AEC8'; g.font = `19px ${FONT}`;
+    g.fillText(s.text, 640, 174);
+
+    const scale = s.width / s.crop.w;
+    const w = s.width, h = Math.round(s.crop.h * scale);
+    const shot = document.createElement('canvas');
+    shot.width = w; shot.height = h;
+    const sg = shot.getContext('2d');
+    const draw = () => sg.drawImage(src, s.crop.x * k, s.crop.y * k, s.crop.w * k, s.crop.h * k, 0, 0, w, h);
+    draw();
+    for (const b of s.blur ?? []) {
+      sg.save();
+      sg.beginPath();
+      sg.rect((b.x - s.crop.x) * scale, (b.y - s.crop.y) * scale, b.w * scale, b.h * scale);
+      sg.clip(); sg.filter = 'blur(7px)'; draw(); sg.restore();
+    }
+
+    // Window frame, running off the bottom edge.
+    const x = Math.round((1280 - w) / 2);
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 50; g.shadowOffsetY = 18;
+    g.beginPath(); g.roundRect(x, TOP, w, BAR + h, 14); g.fillStyle = '#2C2939'; g.fill();
+    g.restore();
+    g.save();
+    g.beginPath(); g.roundRect(x, TOP, w, BAR + h, 14); g.clip();
+    ['#FF5F57', '#FEBC2E', '#28C840'].forEach((col, i) => {
+      g.beginPath(); g.arc(x + 20 + i * 18, TOP + BAR / 2, 5.5, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+    });
+    g.drawImage(shot, x, TOP + BAR);
+    g.restore();
+    g.beginPath(); g.roundRect(x + .5, TOP + .5, w - 1, BAR + h - 1, 14);
+    g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 1; g.stroke();
+
+    if (s.callout) {
+      const { ring, text, x: lx, y: ly } = s.callout;
+      g.strokeStyle = ORANGE; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(ring.x, ring.y, ring.w, ring.h, 14); g.stroke();
+      g.font = `700 18px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+      const pw = g.measureText(text).width + 36;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 16;
+      g.beginPath(); g.roundRect(lx, ly - 21, pw, 42, 21); g.fillStyle = ORANGE; g.fill();
+      g.restore();
+      g.fillStyle = '#1B1726'; g.fillText(text, lx + 18, ly + 1);
+      const ax = ring.x + ring.w + 8;
+      g.beginPath(); g.moveTo(lx - 8, ly); g.lineTo(ax, ly);
+      g.moveTo(ax + 11, ly - 8); g.lineTo(ax, ly); g.lineTo(ax + 11, ly + 8);
+      g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+    }
+
+    resolve(c.toDataURL('image/png'));
+  };
+  img.src = `shot/${n}`;
+});
+</script>
