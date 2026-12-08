@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- public/icon/N.png: sips -s format png -z N N store/icon.svg --out public/icon/N.png
+  <!-- public/icon/N.png: sips -s format png -z N N store/icon.svg -o public/icon/N.png
        promo-tile.svg has its own copy of this drawing. -->
-  <rect x="2" y="10" width="108" height="78" rx="10" fill="#F56600"/>
-  <path d="M11 21 L56 55 L101 21" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- cardboard carton seen from its front corner; the white outline separates it from the envelope -->
-  <g stroke="#fff" stroke-width="3" stroke-linejoin="round">
-    <path d="M66 80 L94 69 L122 80 L94 91 Z" fill="#DDA868"/>
-    <path d="M66 80 L94 91 L94 122 L66 111 Z" fill="#C4884A"/>
-    <path d="M94 91 L122 80 L122 111 L94 122 Z" fill="#9C6630"/>
+  <defs>
+    <linearGradient id="env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8F45"/><stop offset="1" stop-color="#E85A00"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ECC08A"/><stop offset="1" stop-color="#D9A266"/></linearGradient>
+  </defs>
+  <rect x="4" y="12" width="104" height="76" rx="14" fill="url(#env)"/>
+  <path d="M14 24 L56 54 L98 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#fff" stroke-width="2" stroke-linejoin="round">
+    <path d="M68 82 L95 72 L122 82 L95 92 Z" fill="url(#top)"/>
+    <path d="M68 82 L95 92 L95 122 L68 112 Z" fill="#C98B4B"/>
+    <path d="M95 92 L122 82 L122 112 L95 122 Z" fill="#A56C33"/>
   </g>
-  <!-- tape along the top seam -->
-  <path d="M80 74.5 L108 85.5" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M81.5 77 L108.5 87" stroke="#fff" stroke-opacity=".85" stroke-width="4" stroke-linecap="round"/>
 </svg>
