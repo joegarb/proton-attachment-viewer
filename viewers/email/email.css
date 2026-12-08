@@ -139,7 +139,8 @@
   margin-top: 16px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--pav-warn) 15%, var(--pav-bg));
+  border-left: 4px solid var(--pav-warn);
+  background: var(--pav-bg-weak);
 }
 
 .email .message-frame {
