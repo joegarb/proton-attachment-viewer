@@ -2,7 +2,7 @@
 
 ## Both stores
 
-**Name:** Extended Attachment Viewer for Proton Mail
+**Name:** Attachment Viewer for Proton Mail
 
 **Summary:** Previews attachment file types Proton Mail can't natively preview, such as emails (.eml, .msg), seamlessly inside Proton.
 

@@ -1,4 +1,4 @@
-# Extended Attachment Viewer for Proton Mail
+# Attachment Viewer for Proton Mail
 
 _Unofficial: not affiliated with or endorsed by Proton AG._
 
