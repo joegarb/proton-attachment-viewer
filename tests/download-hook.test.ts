@@ -1,6 +1,6 @@
 import { JSDOM } from 'jsdom';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { filenameOf, NAME_BUTTON_SELECTOR } from '@/lib/attachment-labels';
+import { attachmentNameOf, downloadInsteadOf, filenameOf, NAME_BUTTON_SELECTOR, OPENS_ATTACHMENT_SELECTOR } from '@/lib/attachment-labels';
 import { installDownloadHook, opensClickedFile, watchClicks, type DownloadHook } from '@/lib/download-hook';
 import { matchFileType } from '@/lib/file-types';
 
@@ -145,5 +145,61 @@ describe('which saves open the viewer', () => {
     save();
     expect(onFile).not.toHaveBeenCalled();
     expect(nativeClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('files Proton previews itself', () => {
+  let protonPreview: Mock<() => void>;
+  let protonDownload: Mock<() => void>;
+
+  beforeEach(() => {
+    setup((win) => opensClickedFile(watchClicks(win, OPENS_ATTACHMENT_SELECTOR, attachmentNameOf, downloadInsteadOf)));
+    // Proton's handlers are React's, on its root element below the document.
+    win.document.body.innerHTML = `
+      <div id="root"><div data-testid="attachment-item">
+        <button class="message-attachmentTypeIcon"><svg></svg></button>
+        <button data-testid="attachment-item:page.html--primary-action"><span>page.html</span></button>
+        <button data-testid="attachment-item:page.html--secondary-action">Download</button>
+      </div></div>`;
+    protonPreview = vi.fn();
+    protonDownload = vi.fn(() => anchorFor(new win.Blob(['<p>hi</p>'], { type: 'text/html' }), 'page.html').click());
+    win.document.getElementById('root')!.addEventListener('click', (event) => {
+      const testid = (event.target as Element).closest('[data-testid]')!.getAttribute('data-testid')!;
+      if (testid.endsWith('--primary-action') || (event.target as Element).closest('.message-attachmentTypeIcon')) protonPreview();
+      if (testid.endsWith('--secondary-action')) protonDownload();
+    });
+  });
+
+  it("opens the viewer instead of Proton's preview when the name is clicked", () => {
+    click(win.document.querySelector('[data-testid$="--primary-action"] span')!);
+    expect(protonPreview).not.toHaveBeenCalled();
+    expect(protonDownload).toHaveBeenCalledOnce();
+    expect(onFile).toHaveBeenCalledOnce();
+    expect(nativeClick).not.toHaveBeenCalled();
+  });
+
+  it('does the same for the file-type icon before the name', () => {
+    click(win.document.querySelector('.message-attachmentTypeIcon svg')!);
+    expect(protonPreview).not.toHaveBeenCalled();
+    expect(onFile).toHaveBeenCalledOnce();
+  });
+
+  it('still downloads from the download icon', () => {
+    click(win.document.querySelector('[data-testid$="--secondary-action"]')!);
+    expect(onFile).not.toHaveBeenCalled();
+    expect(nativeClick).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the click to Proton when there's no download icon to use", () => {
+    win.document.querySelector('[data-testid$="--secondary-action"]')!.remove();
+    click(win.document.querySelector('[data-testid$="--primary-action"]')!);
+    expect(protonPreview).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the click to Proton while the download icon is disabled', () => {
+    win.document.querySelector('[data-testid$="--secondary-action"]')!.setAttribute('disabled', '');
+    click(win.document.querySelector('[data-testid$="--primary-action"]')!);
+    expect(protonPreview).toHaveBeenCalledOnce();
+    expect(protonDownload).not.toHaveBeenCalled();
   });
 });

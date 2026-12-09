@@ -8,6 +8,7 @@ It handles:
 
 - **`.eml`**: emails attached to other emails, such as a forwarded message. See [Emails](docs/email.md).
 - **`.msg`**: Outlook's email format. See [Emails](docs/email.md).
+- **`.html`, `.htm`**: web pages, which Proton shows as source code. See [Web pages](docs/html.md).
 
 To see which types Proton previews itself, look at `isPreviewAvailable` in Proton's [preview.ts](https://github.com/ProtonMail/WebClients/blob/main/packages/shared/lib/helpers/preview.ts) and the type checks it uses in [mimetype.ts](https://github.com/ProtonMail/WebClients/blob/main/packages/shared/lib/helpers/mimetype.ts). Mail uses the same list, minus SVG (`canPreviewAttachment` in [attachment.ts](https://github.com/ProtonMail/WebClients/blob/main/packages/mail-message/src/helpers/attachment/attachment.ts)).
 
@@ -19,11 +20,11 @@ See also the [privacy policy](PRIVACY.md).
 - **Nothing is sent or stored.** Files are read inside the extension and dropped when you close the viewer.
 - **Access to `mail.proton.me` only.** It asks for no other permissions, and can't see your other tabs or browsing.
 - **No use of your Proton login or Proton's API.** It only reads an attachment when you click its name, after Proton has decrypted it as it would for a download.
-- **Emails can't run code.** They're shown in a locked-down frame, and their remote content (images, stylesheets, fonts) stays blocked until you allow it. That's the one time anything loads from the internet, and it's the email loading it, not the extension. See [Emails](docs/email.md).
+- **Emails and web pages can't run code.** They're shown in a locked-down frame, and their remote content (images, stylesheets, fonts) stays blocked until you allow it. That's the one time anything loads from the internet, and it's the email or page loading it, not the extension. See [Emails](docs/email.md) and [Web pages](docs/html.md).
 
 ## In Proton
 
-Clicking an attachment's name in Proton opens the viewer, and Proton's tooltip for it says "Preview" rather than "Download". Everything else downloads as normal: Proton's download icon, Export on a message, and the download button in the viewer.
+Clicking an attachment's name in Proton, or the file-type icon before it, opens the viewer, and Proton's tooltip for it says "Preview" rather than "Download". For types Proton previews itself, such as HTML, the extension sends the click to the file's download icon instead (see [Web pages](docs/html.md)). Everything else downloads as normal: Proton's download icon, Export on a message, and the download button in the viewer.
 
 ### If Proton changes its app
 

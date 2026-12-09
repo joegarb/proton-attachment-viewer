@@ -1,7 +1,9 @@
 import { bytesToBase64 } from '@/lib/base64';
-import type { EmailAttachment } from './model';
+import { h } from '@/lib/dom';
+import type { EmailAttachment } from './email/model';
 
 const REMOTE_URL = /^\s*(?:https?:)?\/\//i;
+// Matched against the browser's own reading of the CSS, which decodes escapes like u\72l(.
 const REMOTE_IN_CSS = /(?:url\(|@import)\s*["']?\s*(?:https?:)?\/\//i;
 
 /** Whether the frame would try to load anything remote, which the CSP blocks until allowed. */
@@ -9,14 +11,30 @@ export function hasRemoteContent(html: string): boolean {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const remoteAttribute = (el: Element, name: string) => REMOTE_URL.test(el.getAttribute(name) ?? '');
   return (
-    [...doc.querySelectorAll('[src]:not(script), [background], [poster]')].some(
+    // Only what the CSP lets through once allowed: video, audio and frames stay blocked, so they
+    // don't count.
+    [...doc.querySelectorAll('img[src], input[type="image" i][src], [background], [poster]')].some(
       (el) => remoteAttribute(el, 'src') || remoteAttribute(el, 'background') || remoteAttribute(el, 'poster'),
     ) ||
+    // SVG images and the like, by href or the older xlink:href.
+    [...doc.querySelectorAll('svg *:not(a)')].some((el) => remoteAttribute(el, 'href') || remoteAttribute(el, 'xlink:href')) ||
     [...doc.querySelectorAll('[srcset]')].some((el) => el.getAttribute('srcset')!.split(',').some((c) => REMOTE_URL.test(c))) ||
     [...doc.querySelectorAll('link[rel~="stylesheet" i][href]')].some((el) => remoteAttribute(el, 'href')) ||
-    [...doc.querySelectorAll('[style]')].some((el) => REMOTE_IN_CSS.test(el.getAttribute('style')!)) ||
-    [...doc.querySelectorAll('style')].some((el) => REMOTE_IN_CSS.test(el.textContent ?? ''))
+    [...doc.querySelectorAll<HTMLElement>('[style]')].some((el) => REMOTE_IN_CSS.test(el.style?.cssText ?? el.getAttribute('style')!)) ||
+    [...doc.querySelectorAll('style')].some((el) => REMOTE_IN_CSS.test(cssText(el)))
   );
+}
+
+// The viewers redraw on every tab switch, and a large page is slow to parse.
+let lastChecked: { html: string; remote: boolean } | undefined;
+function hasRemoteContentOnce(html: string): boolean {
+  if (lastChecked?.html !== html) lastChecked = { html, remote: hasRemoteContent(html) };
+  return lastChecked.remote;
+}
+
+function cssText(style: HTMLStyleElement): string {
+  const rules = style.sheet?.cssRules;
+  return rules ? [...rules].map((rule) => rule.cssText).join('\n') : (style.textContent ?? '');
 }
 
 function contentSecurityPolicy(allowRemote: boolean): string {
@@ -53,6 +71,10 @@ export function buildSrcdoc(html: string, attachments: EmailAttachment[], allowR
   // says, and the CSP doesn't cover every <link> hint (dns-prefetch, preconnect).
   doc.querySelectorAll('script, base, meta[http-equiv], link:not([rel~="stylesheet" i])').forEach((el) => el.remove());
   doc.querySelectorAll('[ping]').forEach((el) => el.removeAttribute('ping'));
+  // The page's own referrer settings would override ours below, and tell remote servers the
+  // address of Proton's page.
+  doc.querySelectorAll('meta[name="referrer" i]').forEach((el) => el.remove());
+  doc.querySelectorAll('[referrerpolicy]').forEach((el) => el.removeAttribute('referrerpolicy'));
   // Without noopener, a page opened from the email could navigate Proton's tab.
   doc.querySelectorAll('a[href], area[href]').forEach((el) => {
     el.setAttribute('target', '_blank');
@@ -94,4 +116,24 @@ export function buildSrcdoc(html: string, attachments: EmailAttachment[], allowR
   }
 
   return `<!DOCTYPE html>${doc.documentElement.outerHTML}`;
+}
+
+/** The HTML in a sandboxed frame, after a notice with a button to load remote content when it has any. */
+export function renderHtmlFrame(
+  html: string,
+  attachments: EmailAttachment[],
+  { allowRemote, onLoadRemote, notice }: { allowRemote: boolean; onLoadRemote: () => void; notice: string },
+) {
+  const remoteNotice =
+    !allowRemote &&
+    hasRemoteContentOnce(html) &&
+    h('div', { class: 'notice' }, notice, h('button', { type: 'button', onclick: onLoadRemote }, 'Load remote content'));
+  const frame = h('iframe', {
+    class: 'html-frame',
+    // No allow-scripts or allow-same-origin: the HTML can't run code or reach the page.
+    sandbox: 'allow-popups allow-popups-to-escape-sandbox',
+    referrerpolicy: 'no-referrer',
+    srcdoc: buildSrcdoc(html, attachments, allowRemote),
+  });
+  return h('section', {}, remoteNotice, frame);
 }

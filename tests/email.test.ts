@@ -5,7 +5,7 @@ import { matchFileType } from '@/lib/file-types';
 import { authResults, explain, type AuthResultsHeader } from '@/viewers/email/authentication-results';
 import { formatAddress } from '@/viewers/email/model';
 import { readEml } from '@/viewers/email/read-eml';
-import { decodeText } from '@/viewers/email/text';
+import { decodeText } from '@/lib/text';
 
 const fixture = (name: string) => readEml(readFileSync(join(import.meta.dirname, 'fixtures', name)));
 

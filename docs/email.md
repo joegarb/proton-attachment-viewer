@@ -23,7 +23,7 @@ No, whether or not you load remote content. Reaching your inbox would mean runni
 
 - **No code from the email runs.** The email is shown in a sandboxed frame without `allow-scripts`, and nothing in the email can turn scripts back on. Remote content is only images, stylesheets and fonts, none of which run code.
 - **The frame can't see Proton's page.** Without `allow-same-origin`, the browser treats the frame as its own anonymous site: it can't read Proton's page, storage or cookies. Remote stylesheets only style the email inside the frame.
-- **Nothing from the email goes into Proton's page as HTML.** The viewer adds the email's headers, attachment names and other text as plain text. Only the frame gets the HTML, after `buildSrcdoc` in `viewers/email/html.ts` removes anything that could send it to another page or make requests on its own.
+- **Nothing from the email goes into Proton's page as HTML.** The viewer adds the email's headers, attachment names and other text as plain text. Only the frame gets the HTML, after `buildSrcdoc` in `viewers/html-frame.ts` removes anything that could send it to another page or make requests on its own.
 - **The file readers don't run anything from the file.** They turn bytes into text and data. A malformed file can make them fail, nothing more.
 
 This is how Proton shows every email you receive, too: untrusted HTML in a frame inside its page. What loading remote content does cost is privacy, as described above.

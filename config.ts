@@ -11,6 +11,13 @@ export const SITE_MATCHES = ['https://mail.proton.me/*'];
 export const NAME_BUTTON_TESTID = { prefix: 'attachment-item:', suffix: '--primary-action' };
 
 /**
+ * The rest of an attachment in Proton's list: the element holding it (data-testid), its
+ * download icon (data-testid suffix) and the file-type icon before the name, which does the
+ * same as the name but has no data-testid.
+ */
+export const ATTACHMENT_ITEM = { testid: 'attachment-item', downloadSuffix: '--secondary-action', typeIconClass: 'message-attachmentTypeIcon' };
+
+/**
  * Proton labels an attachment it can't preview "Download <name>", on its name button and in
  * its tooltip. For the types we show, we label it "Preview <name>", as Proton does for its own
  * previews.
@@ -20,16 +27,22 @@ export const ATTACHMENT_LABELS = {
   preview: 'Preview',
 };
 
-export type ViewerId = 'email';
+export type ViewerId = 'email' | 'html';
 
 export interface FileType {
   id: string;
   viewer: ViewerId;
   extensions: string[];
   mimeTypes: string[];
+  /**
+   * Proton previews these itself, so clicking the name doesn't download them. Instead, the
+   * click goes to the download icon, and that download opens our viewer.
+   */
+  protonPreviews?: boolean;
 }
 
 export const FILE_TYPES: FileType[] = [
   { id: 'eml', viewer: 'email', extensions: ['.eml'], mimeTypes: ['message/rfc822'] },
   { id: 'msg', viewer: 'email', extensions: ['.msg'], mimeTypes: ['application/vnd.ms-outlook'] },
+  { id: 'html', viewer: 'html', extensions: ['.html', '.htm'], mimeTypes: ['text/html'], protonPreviews: true },
 ];
