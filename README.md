@@ -43,7 +43,10 @@ Proton-specific settings (the site, how to find an attachment's name button, and
 
 ## Install
 
-It isn't in the Chrome Web Store or on Firefox Add-ons yet. Until it is, build it from source:
+- **Chrome:** install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndmipfmhedooenklhcjdhjpjhjkkdblf).
+- **Firefox:** it's waiting for review on Firefox Add-ons. Until it's approved, build it from source.
+
+To build it from source:
 
 ```sh
 npm install
