@@ -23,7 +23,7 @@ export default defineContentScript({
           !document.querySelector(NAME_BUTTON_SELECTOR)
         ) {
           console.warn(
-            `[Extended Attachment Viewer] Couldn't find Proton's attachment name buttons, so "${filename}" was downloaded ` +
+            `[Attachment Viewer] Couldn't find Proton's attachment name buttons, so "${filename}" was downloaded ` +
               'instead of opened. Proton may have changed its page: update NAME_BUTTON_TESTID in config.ts.',
           );
         }

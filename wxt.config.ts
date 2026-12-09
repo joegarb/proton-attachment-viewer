@@ -18,7 +18,7 @@ export default defineConfig({
     resolve: { alias: { 'iconv-lite': resolve(import.meta.dirname, 'lib/iconv-lite-stub.ts') } },
   }),
   manifest: ({ browser }) => ({
-    name: 'Extended Attachment Viewer for Proton Mail',
+    name: 'Attachment Viewer for Proton Mail',
     description: "Previews attachment file types Proton Mail can't natively preview, such as emails (.eml, .msg), seamlessly inside Proton.",
     host_permissions: SITE_MATCHES,
     ...(browser === 'firefox' && {

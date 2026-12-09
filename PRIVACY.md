@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Extended Attachment Viewer for Proton Mail. Last updated 6 December 2026._
+_Attachment Viewer for Proton Mail. Last updated 6 December 2026._
 
 The extension collects no data. In detail:
 
