@@ -66,7 +66,7 @@ npm run lint:firefox  # Firefox's add-on checks, after build:firefox
 
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
 
-`store/` holds the icon source, the store listing text and screenshots.
+`store/` holds the icon source, the store listing text and screenshots. To redo the screenshots, take three in Proton (dark theme, 1280x800 window at 2x: the attachment tooltip, the Message tab, the Authentication tab) and run `node store/screenshots/make.mjs <one> <two> <three>`; it needs Firefox.
 
 ## Support the project
 
