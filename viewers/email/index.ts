@@ -2,13 +2,14 @@ import type { FileType } from '@/config';
 import { bytesToBase64 } from '@/lib/base64';
 import { h } from '@/lib/dom';
 import { matchFileType } from '@/lib/file-types';
+import { decodeText } from '@/lib/text';
+import { renderHtmlFrame } from '../html-frame';
+import sharedCss from '../shared.css?inline';
 import type { Viewer, ViewerHost } from '../types';
 import { authResults, explain } from './authentication-results';
 import css from './email.css?inline';
-import { buildSrcdoc, hasRemoteContent } from './html';
 import { formatAddress, type EmailAttachment, type EmailMessage } from './model';
 import { readInBackground } from './read-in-background';
-import { decodeText } from './text';
 
 type Tab = 'message' | 'text' | 'auth' | 'headers' | 'source';
 
@@ -18,7 +19,7 @@ interface Level {
 }
 
 export const emailViewer: Viewer = {
-  css,
+  css: sharedCss + css,
   async render(root, file, host) {
     const view = new EmailView(root, host);
     await view.open(file.filename, file.bytes, file.type);
@@ -203,23 +204,12 @@ class EmailView {
 
   private renderMessage(email: EmailMessage) {
     if (!email.html) return h('pre', { class: 'panel' }, email.text ?? '');
-    const notice =
-      !this.allowRemote &&
-      hasRemoteContent(email.html) &&
-      h(
-        'div',
-        { class: 'notice' },
+    return renderHtmlFrame(email.html, email.attachments, {
+      allowRemote: this.allowRemote,
+      onLoadRemote: () => this.loadRemoteContent(),
+      notice:
         "Remote content is blocked. Loading it may tell the sender you opened this email, and your IP address (Proton's image proxy doesn't apply here).",
-        h('button', { type: 'button', onclick: () => this.loadRemoteContent() }, 'Load remote content'),
-      );
-    const frame = h('iframe', {
-      class: 'message-frame',
-      // No allow-scripts or allow-same-origin: the email can't run code or reach the page.
-      sandbox: 'allow-popups allow-popups-to-escape-sandbox',
-      referrerpolicy: 'no-referrer',
-      srcdoc: buildSrcdoc(email.html, email.attachments, this.allowRemote),
     });
-    return h('section', {}, notice, frame);
   }
 }
 
