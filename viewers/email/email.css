@@ -100,60 +100,6 @@
   max-width: 100%;
 }
 
-.email .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 20px 0 0;
-  border-bottom: 1px solid var(--pav-border);
-}
-
-.email .tabs button {
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: none;
-  padding: 6px 12px;
-}
-
-.email .tabs button.active {
-  border-bottom-color: var(--pav-accent);
-  font-weight: 600;
-}
-
-.email .panel {
-  margin-top: 16px;
-}
-
-.email pre {
-  white-space: pre-wrap;
-  word-break: break-word;
-  font: 13px/1.5 ui-monospace, monospace;
-  margin: 16px 0 0;
-}
-
-.email .notice {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 16px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border-left: 4px solid var(--pav-warn);
-  background: var(--pav-bg-weak);
-}
-
-.email .message-frame {
-  display: block;
-  width: 100%;
-  height: 70vh;
-  margin-top: 16px;
-  border: 1px solid var(--pav-border);
-  border-radius: 8px;
-  /* Emails are designed for a white background, whatever the theme. */
-  background: #fff;
-}
-
 .email .auth-card {
   border: 1px solid var(--pav-border);
   border-radius: 8px;

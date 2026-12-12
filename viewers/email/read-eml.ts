@@ -1,6 +1,6 @@
 import PostalMime from 'postal-mime';
 import type { EmailAttachment, EmailMessage } from './model';
-import { decodeText } from './text';
+import { decodeText } from '@/lib/text';
 
 export async function readEml(bytes: Uint8Array | ArrayBuffer): Promise<EmailMessage> {
   const email = await PostalMime.parse(bytes, {

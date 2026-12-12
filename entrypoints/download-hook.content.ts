@@ -1,6 +1,6 @@
 import { NAME_BUTTON_TESTID, SITE_MATCHES } from '@/config';
 import { base64ToBytes } from '@/lib/base64';
-import { filenameOf, NAME_BUTTON_SELECTOR } from '@/lib/attachment-labels';
+import { attachmentNameOf, downloadInsteadOf, NAME_BUTTON_SELECTOR, OPENS_ATTACHMENT_SELECTOR } from '@/lib/attachment-labels';
 import { installDownloadHook, opensClickedFile, watchClicks } from '@/lib/download-hook';
 import { matchFileType } from '@/lib/file-types';
 import { OPEN_FILE, SAVE_FILE, type OpenFileMessage } from '@/lib/messages';
@@ -12,7 +12,7 @@ export default defineContentScript({
   world: 'MAIN',
   runAt: 'document_start',
   main() {
-    const opens = opensClickedFile(watchClicks(window, NAME_BUTTON_SELECTOR, filenameOf));
+    const opens = opensClickedFile(watchClicks(window, OPENS_ATTACHMENT_SELECTOR, attachmentNameOf, downloadInsteadOf));
     const hook = installDownloadHook(
       window,
       (filename, mimeType) => {

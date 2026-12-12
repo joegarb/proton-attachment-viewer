@@ -78,14 +78,34 @@ export function installDownloadHook(
  * The name of the file whose button (matching `selector`) the user just clicked, if they
  * haven't clicked anything else since. Proton decrypts before saving, so the save comes a
  * moment after the click; a double-click saves twice, and both should count.
+ *
+ * When `downloadInstead` gives an element for the clicked button, Proton never sees that
+ * click: the element is clicked instead, and that click doesn't count as the user's.
  */
-export function watchClicks(win: Window, selector: string, nameOf: (button: Element) => string): () => string | undefined {
+export function watchClicks(
+  win: Window,
+  selector: string,
+  nameOf: (button: Element) => string,
+  downloadInstead: (button: Element) => HTMLElement | null = () => null,
+): () => string | undefined {
   let clicked: { name: string; at: number } | undefined;
+  let ownClick = false;
   win.document.addEventListener(
     'click',
     (event) => {
+      if (ownClick) return;
       const button = (event.target as Element | null)?.closest?.(selector);
       clicked = button ? { name: nameOf(button), at: Date.now() } : undefined;
+      const download = button && downloadInstead(button);
+      if (!download) return;
+      // Proton's handlers sit below the document, so this stops its own preview.
+      event.stopPropagation();
+      ownClick = true;
+      try {
+        download.click();
+      } finally {
+        ownClick = false;
+      }
     },
     true,
   );
