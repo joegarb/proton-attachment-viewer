@@ -1,0 +1,72 @@
+name: Release
+
+# Publishing a GitHub release submits that version to the Chrome Web Store and Firefox Add-ons.
+# Running it by hand only checks that the store credentials work.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to attach the zips to the release
+
+jobs:
+  submit:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Check the tag matches package.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Release tag $TAG doesn't match package.json ($version)"
+            exit 1
+          fi
+
+      - run: npm run zip
+      - run: npm run zip:firefox
+      - name: Write the Firefox release and reviewer notes
+        env:
+          RELEASE_NOTES: ${{ github.event.release.body }}
+        run: >-
+          jq -n --rawfile approval store/firefox-reviewer-notes.txt --arg release "$RELEASE_NOTES"
+          '{version: ({approval_notes: $approval} + if $release == "" then {} else {release_notes: {"en-US": $release}} end)}'
+          > .output/firefox-metadata.json
+
+      - name: Submit to the stores
+        env:
+          DRY_RUN: ${{ github.event_name != 'release' }}
+          CHROME_API_VERSION: v2
+          CHROME_EXTENSION_ID: ndmipfmhedooenklhcjdhjpjhjkkdblf
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          FIREFOX_EXTENSION_ID: proton-attachment-viewer@joegarb.github.io
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+          FIREFOX_AMO_METADATA_FILE: .output/firefox-metadata.json
+        run: >-
+          npx wxt submit
+          --chrome-zip .output/*-chrome.zip
+          --firefox-zip .output/*-firefox.zip
+          --firefox-sources-zip .output/*-sources.zip
+
+      # Also after a failed submission: the other store may have taken the new version.
+      - name: Attach the zips to the release
+        if: ${{ !cancelled() && github.event_name == 'release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload --clobber "$TAG" .output/*.zip

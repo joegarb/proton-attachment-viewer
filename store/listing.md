@@ -50,17 +50,4 @@ Unofficial: not affiliated with or endorsed by Proton AG. Proton and Proton Mail
 
 **Contributions URL:** https://buymeacoffee.com/joegarb
 
-**Notes to reviewer:**
-
-```
-Build: Node 24 and npm 11, on macOS or Linux. From the source zip, run:
-  npm ci
-  npm run zip:firefox
-The add-on is .output/proton-attachment-viewer-<version>-firefox.zip. WXT generates the manifest and bundles and minifies the code with Vite.
-
-How it works: download-hook.js runs in the page's own context (world: MAIN) on mail.proton.me. It wraps URL.createObjectURL, URL.revokeObjectURL, HTMLAnchorElement.prototype.click and EventTarget.prototype.dispatchEvent to see the blob: downloads Proton makes. When the user has just clicked the name or file-type icon of an .eml, .msg or .html attachment, the file Proton is about to save goes to the viewer instead. Proton previews .html itself, so for those the click is stopped and sent to the attachment's own download icon. Every other download goes ahead unchanged. proton.js shows the viewer, and the background script reads the email, because in Firefox the email libraries fail inside a content script (Blob and TextEncoder come from the page).
-
-The Node polyfills in the bundle (buffer, stream, events, string_decoder) are there for the .msg libraries.
-
-To test: in Proton Mail, send yourself an email with tests/fixtures/forwarded.eml from the source zip attached, then click the attachment's name. For web pages, do the same with store/screenshots/council-tax-bill.html.
-```
+**Notes to reviewer:** in `firefox-reviewer-notes.txt`.
