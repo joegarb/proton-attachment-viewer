@@ -23,6 +23,6 @@
     <text x="196" y="128" font-size="26" font-weight="700">Attachment Viewer</text>
     <text x="196" y="156" font-size="16" font-weight="500" fill="#C9C4DA">for Proton Mail</text>
     <rect x="196" y="172" width="36" height="3" rx="1.5" fill="#FF8F45"/>
-    <text x="196" y="196" font-size="13" fill="#A9A3BE">Preview .eml and .msg attachments</text>
+    <text x="196" y="196" font-size="13" fill="#A9A3BE">Preview emails and web pages</text>
   </g>
 </svg>

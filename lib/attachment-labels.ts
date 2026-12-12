@@ -1,10 +1,30 @@
-import { ATTACHMENT_LABELS, NAME_BUTTON_TESTID as nameButton } from '@/config';
+import { ATTACHMENT_ITEM, ATTACHMENT_LABELS, NAME_BUTTON_TESTID as nameButton } from '@/config';
+import { matchFileType } from './file-types';
 
 const { tooltipSelector, preview } = ATTACHMENT_LABELS;
 export const NAME_BUTTON_SELECTOR = `[data-testid^="${nameButton.prefix}"][data-testid$="${nameButton.suffix}"]`;
+const ITEM_SELECTOR = `[data-testid="${ATTACHMENT_ITEM.testid}"]`;
+/** What opens an attachment in Proton: its name, or the file-type icon before it. */
+export const OPENS_ATTACHMENT_SELECTOR = `${NAME_BUTTON_SELECTOR}, ${ITEM_SELECTOR} .${ATTACHMENT_ITEM.typeIconClass}`;
 
 export function filenameOf(button: Element) {
   return button.getAttribute('data-testid')!.slice(nameButton.prefix.length, -nameButton.suffix.length);
+}
+
+/** The file name for a button matching OPENS_ATTACHMENT_SELECTOR. */
+export function attachmentNameOf(button: Element) {
+  const nameEl = button.matches(NAME_BUTTON_SELECTOR) ? button : button.closest(ITEM_SELECTOR)?.querySelector(NAME_BUTTON_SELECTOR);
+  return nameEl ? filenameOf(nameEl) : '';
+}
+
+/**
+ * For a file Proton previews itself, the download icon to click instead, so the file reaches the
+ * extension. Null leaves the click to Proton: other types, or no usable download icon.
+ */
+export function downloadInsteadOf(button: Element): HTMLElement | null {
+  if (!matchFileType(attachmentNameOf(button), '')?.protonPreviews) return null;
+  const download = button.closest(ITEM_SELECTOR)?.querySelector<HTMLElement>(`[data-testid$="${ATTACHMENT_ITEM.downloadSuffix}"]`);
+  return download && !download.matches(':disabled, [aria-disabled="true"]') ? download : null;
 }
 
 /** Proton's label with "Preview" in place of the words before the file name, keeping the size after it. */

@@ -1,8 +1,8 @@
 {
   "name": "proton-attachment-viewer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Previews attachment file types Proton Mail can't natively preview, such as emails (.eml, .msg), seamlessly inside Proton",
+  "description": "Previews attachments Proton Mail can't natively preview, including emails (.eml, .msg) and web pages (.html), right inside Proton",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -18,7 +18,9 @@
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
+    "@vitest/browser-playwright": "^5.1.2",
     "jsdom": "^31.0.1",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "^8.1.5",
     "vite-plugin-node-polyfills": "^0.28.0",
