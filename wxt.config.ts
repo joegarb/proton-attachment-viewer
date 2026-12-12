@@ -19,7 +19,7 @@ export default defineConfig({
   }),
   manifest: ({ browser }) => ({
     name: 'Attachment Viewer for Proton Mail',
-    description: "Previews attachment file types Proton Mail can't natively preview, such as emails (.eml, .msg), seamlessly inside Proton.",
+    description: "Previews attachments Proton Mail can't natively preview, including emails (.eml, .msg) and web pages (.html), right inside Proton.",
     host_permissions: SITE_MATCHES,
     ...(browser === 'firefox' && {
       browser_specific_settings: {
