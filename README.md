@@ -44,9 +44,9 @@ Proton-specific settings (the site, how to find an attachment's name button, and
 ## Install
 
 - **Chrome:** install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndmipfmhedooenklhcjdhjpjhjkkdblf).
-- **Firefox:** it's waiting for review on Firefox Add-ons. Until it's approved, build it from source.
+- **Firefox:** install it from [Firefox Add-ons](https://addons.mozilla.org/addon/proton-attachment-viewer/).
 
-To build it from source:
+Or build it from source:
 
 ```sh
 npm install
