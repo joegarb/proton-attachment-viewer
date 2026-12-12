@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Council tax bill 2027/28</title>
+<style>
+  body { margin: 0; background: #f3f5f7; font: 15px/1.5 Helvetica, Arial, sans-serif; color: #1d2b36; }
+  header { background: #1F5F8B; color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 14px; }
+  header img { width: 40px; height: 40px; }
+  header strong { font-size: 20px; }
+  main { max-width: 760px; margin: 28px auto; background: #fff; border-radius: 12px; padding: 28px 36px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .muted { color: #5b6b78; }
+  table { width: 100%; border-collapse: collapse; margin: 22px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e3e8ec; }
+  td:last-child, th:last-child { text-align: right; }
+  tr.total td { font-weight: 700; border-bottom: none; font-size: 17px; }
+  .photo { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; background: #e3e8ec; }
+  form { margin-top: 18px; display: flex; gap: 10px; }
+  input { flex: 1; padding: 9px 12px; border: 1px solid #c5ced6; border-radius: 6px; font: inherit; }
+  button { padding: 9px 18px; border: none; border-radius: 6px; background: #1F5F8B; color: #fff; font: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23fff'/%3E%3Ctext x='20' y='28' font-family='Helvetica' font-weight='700' font-size='22' text-anchor='middle' fill='%231F5F8B'%3EN%3C/text%3E%3C/svg%3E">
+  <strong>Northbridge Council</strong>
+</header>
+<main>
+  <h1>Your council tax bill 2027/28</h1>
+  <p class="muted">Account 7730 1942 · 14 Example Road, Northbridge · Band C</p>
+  <table>
+    <tr><th>Charge</th><th>Amount</th></tr>
+    <tr><td>Northbridge Council</td><td>£1,412.06</td></tr>
+    <tr><td>Adult social care</td><td>£198.40</td></tr>
+    <tr><td>Fire and rescue</td><td>£94.32</td></tr>
+    <tr><td>Single person discount (25%)</td><td>−£426.20</td></tr>
+    <tr class="total"><td>Total for the year</td><td>£1,278.58</td></tr>
+  </table>
+  <p>Ten monthly payments of <strong>£127.86</strong> from 1 April 2027, by direct debit.</p>
+  <img class="photo" alt="Northbridge town hall" src="https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png">
+  <p>Questions about your bill? Read <a href="https://northbridge.example/council-tax">our council tax pages</a>.</p>
+  <form action="https://northbridge.example/paperless" method="post">
+    <input name="email" type="email" placeholder="Your email address">
+    <button type="submit">Go paperless</button>
+  </form>
+</main>
+<script>
+  document.querySelector('h1').textContent += ' (scripts ran)';
+</script>
+</body>
+</html>

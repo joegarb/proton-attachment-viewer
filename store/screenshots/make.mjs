@@ -1,4 +1,5 @@
-// node store/screenshots/make.mjs <attachment.png> <message.png> <authentication.png>
+// node store/screenshots/make.mjs <attachment.png> <message.png> <web-page.png>
+// Pass - for a slide to leave as it is.
 // Takes three Proton screenshots (dark theme, 1280x800 window at 2x) and draws the store screenshots
 // with slides.html in headless Firefox. Set FIREFOX if it isn't in /Applications.
 import { spawn } from 'node:child_process';
@@ -8,16 +9,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = import.meta.dirname;
-const OUT = ['0-proton.png', '1-message.png', '2-authentication.png'];
+const OUT = ['0-proton.png', '1-message.png', '2-web-page.png'];
 const shots = process.argv.slice(2);
-if (shots.length !== 3) {
-  console.error('usage: node store/screenshots/make.mjs <attachment.png> <message.png> <authentication.png>');
+if (shots.length !== OUT.length) {
+  console.error('usage: node store/screenshots/make.mjs <attachment.png> <message.png> <web-page.png>, - to skip one');
   process.exit(1);
 }
 
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
-  const shot = path.match(/^\/shot\/([123])$/);
+  const shot = path.match(/^\/shot\/([1-3])$/);
   if (path === '/slides.html') res.end(readFileSync(join(dir, 'slides.html')));
   else if (shot) res.end(readFileSync(shots[shot[1] - 1]));
   else res.writeHead(404).end();
@@ -62,6 +63,7 @@ try {
   const { context } = await send('browsingContext.create', { type: 'tab' });
   const base = `http://127.0.0.1:${server.address().port}`;
   for (const [i, name] of OUT.entries()) {
+    if (shots[i] === '-') continue;
     await send('browsingContext.navigate', { context, url: `${base}/slides.html?${i + 1}`, wait: 'complete' });
     const r = await send('script.evaluate', { expression: 'window.result', target: { context }, awaitPromise: true });
     if (r.type === 'exception') throw new Error(`${name}: ${r.exceptionDetails.text}`);

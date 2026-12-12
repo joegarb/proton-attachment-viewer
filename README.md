@@ -2,7 +2,7 @@
 
 _Unofficial: not affiliated with or endorsed by Proton AG._
 
-A Chrome and Firefox extension that previews attachment file types [Proton Mail](https://mail.proton.me) can't natively preview, such as emails (`.eml`, `.msg`), seamlessly inside Proton. Click one, and instead of downloading it opens in a viewer over the page, styled with your Proton theme.
+A Chrome and Firefox extension that previews attachment file types [Proton Mail](https://mail.proton.me) can't natively preview, including emails (`.eml`, `.msg`) and web pages (`.html`), seamlessly inside Proton. Click one, and instead of downloading it opens in a viewer over the page, styled with your Proton theme.
 
 It handles:
 
@@ -72,7 +72,7 @@ Tests named `*.browser.test.ts` run in headless Firefox, and in CI also in Chrom
 
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
 
-`store/` holds the icon source, the store listing text and screenshots. To redo the screenshots, take three in Proton (dark theme, 1280x800 window at 2x: the attachment tooltip, the Message tab, the Authentication tab) and run `node store/screenshots/make.mjs <one> <two> <three>`; it needs Firefox.
+`store/` holds the icon source, the store listing text and screenshots. To redo the screenshots, take three in Proton with the dark theme, at 2x: the attachment tooltip in a 1280x800 window, then an email's Message tab and `council-tax-bill.html` sent as an attachment, both in Firefox's Responsive Design Mode at 1000x800 and run `node store/screenshots/make.mjs <one> <two> <three>`, with `-` for any to keep; it needs Firefox.
 
 ## Support the project
 

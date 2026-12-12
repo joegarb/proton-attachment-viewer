@@ -1,9 +1,10 @@
 <!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script>
 // Draws one store screenshot (1280x800) from a Proton screenshot; make.mjs opens it as slides.html?<n>.
-// crop, blur and patch are in CSS pixels of a 1280x800 window taken at 2x; everything else is in slide pixels.
+// crop, blur and patch are in CSS pixels of a window taken at 2x (1280x800 for slide 1, 1000x800 for the others);
+// everything else is in slide pixels.
 const SLIDES = {
-  1: { label: 'IN PROTON MAIL', title: 'Preview attached emails',
-       text: '.eml and .msg attachments open right in Proton, instead of downloading.',
+  1: { label: 'IN PROTON MAIL', title: 'Preview emails and web pages',
+       text: 'Attached emails (.eml, .msg) and web pages (.html) open right in Proton, instead of downloading.',
        crop: { x: 656, y: 95, w: 577, h: 360 }, width: 872,
        // From and To addresses
        blur: [{ x: 747, y: 167, w: 217, h: 20 }, { x: 730, y: 190, w: 130, h: 21 }],
@@ -12,10 +13,10 @@ const SLIDES = {
        callout: { ring: { x: 248, y: 666, w: 276, h: 72 }, text: 'Preview instead of Download', x: 596, y: 702 } },
   2: { label: 'THE WHOLE EMAIL', title: 'See it as it was sent',
        text: 'Formatted message, plain text, headers and source. Remote content stays blocked until you allow it.',
-       crop: { x: 153, y: 63, w: 973, h: 736 }, width: 1196 },
-  3: { label: 'AUTHENTICATION', title: 'See how it was authenticated',
-       text: 'SPF, DKIM and DMARC results recorded by each server it passed through.',
-       crop: { x: 153, y: 63, w: 973, h: 435 }, width: 1196 },
+       crop: { x: 12, y: 56, w: 976, h: 680 }, width: 1196 },
+  3: { label: 'WEB PAGES', title: 'See the page, not the code',
+       text: "Scripts don't run, and remote content stays blocked until you allow it.",
+       crop: { x: 12, y: 56, w: 976, h: 680 }, width: 1196 },
 };
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const ORANGE = '#FF8F45', BAR = 30, TOP = 236;
@@ -25,7 +26,7 @@ window.result = new Promise((resolve) => {
   const s = SLIDES[n];
   const img = new Image();
   img.onload = () => {
-    const k = img.naturalWidth / 1280;
+    const k = 2;
     let src = img;
     if (s.patch) {
       const { x, y, w, h, row } = s.patch;
