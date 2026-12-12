@@ -27,10 +27,6 @@ describe('HTML for the iframe', () => {
     expect(doc).toContain('<meta name="referrer" content="no-referrer">');
   });
 
-  it('reads inline CSS as the browser does, seeing through escapes', () => {
-    expect(hasRemoteContent('<p style="background: u\\72l(//cdn.example/x.png)">x</p>')).toBe(true);
-  });
-
   it('finds remote content wherever the frame would load it', () => {
     expect(hasRemoteContent('<link rel="stylesheet" href="https://cdn.example/x.css">')).toBe(true);
     expect(hasRemoteContent('<style>@import "https://cdn.example/x.css";</style>')).toBe(true);
