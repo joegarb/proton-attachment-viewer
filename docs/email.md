@@ -5,7 +5,7 @@ The email viewer shows:
 - The headers (From, To, Cc, Reply-To when it differs from From, and the date in your local time) and the HTML body. Scripts never run, and remote content (images, stylesheets, fonts) stays blocked until you click **Load remote content**.
 - The plain-text part, all headers and the source.
 - SPF, DKIM and DMARC results from each server the email passed through, earliest first, with the less obvious values explained.
-- Its attachments, with preview for images and text, Save, and Open for emails inside emails.
+- Its attachments. Images and text files can be previewed, attached emails and web pages open in the viewer, and any attachment can be saved.
 
 For `.msg` files, the original internet headers (and so Reply-To and the authentication results) are only there for received mail, not for drafts or sent items. When Outlook stored the body only as RTF, the viewer recovers the HTML wrapped inside it, or falls back to plain text.
 

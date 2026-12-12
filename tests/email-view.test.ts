@@ -1,0 +1,45 @@
+import { describe, expect, it, vi } from 'vitest';
+import { FILE_TYPES } from '@/config';
+import { emailViewer } from '@/viewers/email';
+import { readEml } from '@/viewers/email/read-eml';
+
+vi.mock('@/viewers/email/read-in-background', () => ({
+  readInBackground: (_reader: string, bytes: Uint8Array) => readEml(bytes),
+}));
+
+const eml = `From: a@example.org
+To: b@example.org
+Subject: Your bill
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b"
+
+--b
+Content-Type: text/plain; charset=utf-8
+
+See attached.
+--b
+Content-Type: text/html; charset=utf-8; name="bill.html"
+Content-Disposition: attachment; filename="bill.html"
+
+<html><body><p>Amount due</p></body></html>
+--b--
+`;
+
+const buttons = (root: HTMLElement, label: string) => [...root.querySelectorAll('button')].filter((b) => b.textContent === label);
+
+describe('email viewer', () => {
+  it('opens an attached web page in the web page viewer, and goes back to the email', async () => {
+    const root = document.createElement('div');
+    const type = FILE_TYPES.find((t) => t.id === 'eml')!;
+    await emailViewer.render(root, { filename: 'bill.eml', bytes: new TextEncoder().encode(eml), type }, { save: () => {} });
+
+    expect(buttons(root, 'Preview')).toHaveLength(0);
+    buttons(root, 'Open')[0]!.click();
+    await vi.waitFor(() => expect(root.querySelector('.page')).not.toBeNull());
+    expect(root.querySelector('.crumb.current')?.textContent).toBe('bill.html');
+    expect(root.querySelector('iframe')?.getAttribute('srcdoc')).toContain('Amount due');
+
+    (root.querySelector('button.crumb') as HTMLElement).click();
+    expect(root.querySelector('h1')?.textContent).toBe('Your bill');
+  });
+});

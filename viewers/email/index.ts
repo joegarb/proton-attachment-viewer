@@ -4,8 +4,10 @@ import { h } from '@/lib/dom';
 import { matchFileType } from '@/lib/file-types';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
+import { htmlViewer } from '../html';
+import htmlCss from '../html/html.css?inline';
 import sharedCss from '../shared.css?inline';
-import type { Viewer, ViewerHost } from '../types';
+import type { Viewer, ViewerFile, ViewerHost } from '../types';
 import { authResults, explain } from './authentication-results';
 import css from './email.css?inline';
 import { formatAddress, type EmailAttachment, type EmailMessage } from './model';
@@ -13,13 +15,11 @@ import { readInBackground } from './read-in-background';
 
 type Tab = 'message' | 'text' | 'auth' | 'headers' | 'source';
 
-interface Level {
-  filename: string;
-  email: EmailMessage;
-}
+// An attached web page opens in the web page viewer, with links back to the emails it came from.
+type Level = { filename: string; email: EmailMessage } | { filename: string; page: ViewerFile };
 
 export const emailViewer: Viewer = {
-  css: sharedCss + css,
+  css: sharedCss + css + htmlCss,
   async render(root, file, host) {
     const view = new EmailView(root, host);
     await view.open(file.filename, file.bytes, file.type);
@@ -39,7 +39,9 @@ class EmailView {
   ) {}
 
   async open(filename: string, bytes: Uint8Array, type: FileType) {
-    this.stack.push({ filename, email: await readInBackground(type.id, bytes) });
+    this.stack.push(
+      type.viewer === 'email' ? { filename, email: await readInBackground(type.id, bytes) } : { filename, page: { filename, bytes, type } },
+    );
     this.reset();
   }
 
@@ -81,7 +83,14 @@ class EmailView {
   }
 
   private draw() {
-    const { email } = this.stack.at(-1)!;
+    const level = this.stack.at(-1)!;
+    if ('page' in level) {
+      const page = h('div', {});
+      this.root.replaceChildren(h('div', { class: 'nested-page' }, this.renderCrumbs(), page));
+      void htmlViewer.render(page, level.page, this.host);
+      return;
+    }
+    const { email } = level;
     this.root.replaceChildren(
       h(
         'div',
@@ -101,7 +110,7 @@ class EmailView {
       'nav',
       { class: 'crumbs' },
       ...this.stack.map((level, i) => {
-        const label = level.email.subject || level.filename;
+        const label = ('email' in level && level.email.subject) || level.filename;
         return i === this.stack.length - 1
           ? h('span', { class: 'crumb current' }, label)
           : h('button', { type: 'button', class: 'crumb', onclick: () => this.goTo(i) }, label);
@@ -144,15 +153,10 @@ class EmailView {
     const items = email.attachments.map((a, i) => {
       const name = a.filename || `attachment-${i + 1}`;
       const nestedType = matchFileType(name, a.mimeType);
-      const open =
-        nestedType?.viewer === 'email'
-          ? h('button', { type: 'button', onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
-          : canPreview(a) &&
-            h(
-              'button',
-              { type: 'button', onclick: () => this.togglePreview(a) },
-              this.preview === a ? 'Hide' : 'Preview',
-            );
+      const open = nestedType
+        ? h('button', { type: 'button', onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
+        : canPreview(a) &&
+          h('button', { type: 'button', onclick: () => this.togglePreview(a) }, this.preview === a ? 'Hide' : 'Preview');
       return h(
         'li',
         {},

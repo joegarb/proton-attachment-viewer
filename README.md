@@ -2,7 +2,7 @@
 
 _Unofficial: not affiliated with or endorsed by Proton AG._
 
-A Chrome and Firefox extension that previews attachment file types [Proton Mail](https://mail.proton.me) can't natively preview, including emails (`.eml`, `.msg`) and web pages (`.html`), seamlessly inside Proton. Click one, and instead of downloading it opens in a viewer over the page, styled with your Proton theme.
+A Chrome and Firefox extension that previews attachment file types [Proton Mail](https://mail.proton.me) can't natively preview, including emails (`.eml`, `.msg`) and web pages (`.html`), seamlessly inside Proton. Click one, and instead of downloading or showing as source code, it opens in a viewer over the page, styled with your Proton theme.
 
 It handles:
 
