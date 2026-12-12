@@ -74,6 +74,26 @@ The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` b
 
 `store/` holds the icon source, the store listing text and screenshots. To redo the screenshots, take three in Proton with the dark theme, at 2x: the attachment tooltip in a 1280x800 window, then an email's Message tab and `council-tax-bill.html` sent as an attachment, both in Firefox's Responsive Design Mode at 1000x800. Then run `node store/screenshots/make.mjs <one> <two> <three>`, with `-` for any to keep. It needs Firefox.
 
+## Releasing
+
+1. In a PR, run `npm version 0.4.0 --no-git-tag-version` (with the new version) to bump `package.json` and `package-lock.json`, and merge it.
+2. Publish a GitHub release tagged with that version, such as `v0.4.0`. Its description becomes the Firefox release notes, which Firefox shows as plain text, so write it in sentences rather than Markdown, and don't use GitHub's "Generate release notes".
+
+The [Release workflow](.github/workflows/release.yml) then builds the zips, submits them to both stores for review and attaches them to the release. The notes to the Firefox reviewer come from `store/firefox-reviewer-notes.txt`. Listing text and screenshots aren't sent: change those in each store by hand.
+
+### One-time setup
+
+Add these as repository secrets (Settings → Secrets and variables → Actions):
+
+- **Firefox:** on the Developer Hub's [Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/) page, generate credentials. Save the JWT issuer as `FIREFOX_JWT_ISSUER` and the JWT secret as `FIREFOX_JWT_SECRET`.
+- **Chrome** ([Google's guide](https://developer.chrome.com/docs/webstore/service-accounts)):
+  1. In the Google Cloud console, create a project and enable the **Chrome Web Store API**.
+  2. Create a service account (it needs no roles), then create a JSON key for it.
+  3. In the Chrome Web Store Developer Dashboard, go to **Settings** and add the service account's email under **Service account**.
+  4. Save the key's `client_email` as `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, its `private_key` as `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`, and your publisher ID (the ID after `devconsole/` in the dashboard's address) as `CHROME_PUBLISHER_ID`.
+
+To check them, run the Release workflow by hand from the Actions tab: it signs in to both stores without submitting anything.
+
 ## Support the project
 
 If it's useful to you, you can [buy me a coffee](https://buymeacoffee.com/joegarb).
