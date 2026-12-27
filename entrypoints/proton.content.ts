@@ -1,7 +1,7 @@
 import { SITE_MATCHES } from '@/config';
-import { relabelAttachments } from '@/lib/attachment-labels';
+import { attachmentLabel, relabelAttachments } from '@/lib/attachment-labels';
 import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
-import { detectFileType, matchFileType } from '@/lib/file-types';
+import { detectFileType } from '@/lib/file-types';
 import { OPEN_FILE, SAVE_FILE, type PageFile, type SaveFileMessage } from '@/lib/messages';
 import { ICONS, renderOverlay } from '@/overlay/overlay';
 import type { ViewerHost } from '@/viewers/types';
@@ -12,9 +12,7 @@ export default defineContentScript({
   matches: SITE_MATCHES,
   runAt: 'document_start',
   main() {
-    document.addEventListener('DOMContentLoaded', () =>
-      relabelAttachments(document, (filename) => matchFileType(filename, '') !== undefined),
-    );
+    document.addEventListener('DOMContentLoaded', () => relabelAttachments(document, attachmentLabel));
 
     window.addEventListener('message', (event) => {
       if (event.source !== window || event.data?.type !== OPEN_FILE) return;

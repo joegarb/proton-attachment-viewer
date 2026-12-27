@@ -24,7 +24,7 @@ See also the [privacy policy](PRIVACY.md).
 
 ## In Proton
 
-Clicking an attachment's name in Proton, or the file-type icon before it, opens the viewer, and Proton's tooltip for it says "Preview" rather than "Download". When an attachment's name and type don't say what it is, as when an email is sent without `.eml` or `.msg` on its name, the extension looks at its content after you click its name: an email opens in the viewer, and anything else downloads as normal. For types Proton previews itself, such as HTML, the extension sends the click to the file's download icon instead (see [Web pages](docs/html.md)). Everything else downloads as normal: Proton's download icon, Export on a message, and the download button in the viewer.
+Clicking an attachment's name in Proton, or the file-type icon before it, opens the viewer, and Proton's tooltip for it says "Preview" rather than "Download". When an attachment's name and type don't say what it is, as when an email is sent without `.eml` or `.msg` on its name, the extension looks at its content after you click its name: an email opens in the viewer, and anything else downloads as normal. Attachments sent without an extension may arrive with `.bin` added to their name. For names ending in `.bin` or with no extension, the tooltip says "Download or preview". For types Proton previews itself, such as HTML, the extension sends the click to the file's download icon instead (see [Web pages](docs/html.md)). Everything else downloads as normal: Proton's download icon, Export on a message, and the download button in the viewer.
 
 ### If Proton changes its app
 
