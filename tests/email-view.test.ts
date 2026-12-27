@@ -9,6 +9,7 @@ vi.mock('@/viewers/email/read-in-background', () => ({
 
 const eml = `From: a@example.org
 To: b@example.org
+Date: Mon, 7 Dec 2026 10:00:00 +0000
 Subject: Your bill
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="b"
@@ -22,6 +23,24 @@ Content-Type: text/html; charset=utf-8; name="bill.html"
 Content-Disposition: attachment; filename="bill.html"
 
 <html><body><p>Amount due</p></body></html>
+--b--
+`;
+
+const forwardedAs = (name: string) => `From: a@example.org
+Subject: Fwd: bill
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b"
+
+--b
+Content-Type: text/plain; charset=utf-8
+
+See attached.
+--b
+Content-Type: application/octet-stream; name="${name}"
+Content-Disposition: attachment; filename="${name}"
+Content-Transfer-Encoding: base64
+
+${btoa(eml)}
 --b--
 `;
 
@@ -41,5 +60,25 @@ describe('email viewer', () => {
 
     (root.querySelector('button.crumb') as HTMLElement).click();
     expect(root.querySelector('h1')?.textContent).toBe('Your bill');
+  });
+
+  it('opens an attached web page whose name and type say nothing about it', async () => {
+    const root = document.createElement('div');
+    const type = FILE_TYPES.find((t) => t.id === 'eml')!;
+    const bytes = new TextEncoder().encode(eml.replaceAll('text/html', 'application/octet-stream').replaceAll('bill.html', 'bill'));
+    await emailViewer.render(root, { filename: 'bill.eml', bytes, type }, { save: () => {} });
+
+    buttons(root, 'Open')[0]!.click();
+    await vi.waitFor(() => expect(root.querySelector('.page')).not.toBeNull());
+  });
+
+  it('opens an attached email whose name and type say nothing about it', async () => {
+    const root = document.createElement('div');
+    const type = FILE_TYPES.find((t) => t.id === 'eml')!;
+    const bytes = new TextEncoder().encode(forwardedAs('bill'));
+    await emailViewer.render(root, { filename: 'fwd.eml', bytes, type }, { save: () => {} });
+
+    buttons(root, 'Open')[0]!.click();
+    await vi.waitFor(() => expect(root.querySelector('h1')?.textContent).toBe('Your bill'));
   });
 });

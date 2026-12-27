@@ -1,8 +1,8 @@
 import { NAME_BUTTON_TESTID, SITE_MATCHES } from '@/config';
-import { base64ToBytes } from '@/lib/base64';
+import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
 import { attachmentNameOf, downloadInsteadOf, NAME_BUTTON_SELECTOR, OPENS_ATTACHMENT_SELECTOR } from '@/lib/attachment-labels';
 import { installDownloadHook, opensClickedFile, watchClicks } from '@/lib/download-hook';
-import { matchFileType } from '@/lib/file-types';
+import { detectFileType, matchFileType } from '@/lib/file-types';
 import { OPEN_FILE, SAVE_FILE, type OpenFileMessage } from '@/lib/messages';
 
 // Runs in Proton's own JavaScript (world: 'MAIN') so it can catch Proton's downloads. Scripts
@@ -29,19 +29,15 @@ export default defineContentScript({
         }
         return false;
       },
-      (filename, blob) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result as string;
-          const message: OpenFileMessage = {
-            type: OPEN_FILE,
-            filename,
-            mimeType: blob.type,
-            base64: dataUrl.slice(dataUrl.indexOf(',') + 1),
-          };
-          window.postMessage(message, window.location.origin);
-        };
-        reader.readAsDataURL(blob);
+      async (filename, blob) => {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        // A file of generic type that turns out not to be one of ours downloads after all.
+        if (!detectFileType(filename, blob.type, bytes)) {
+          hook.save(blob, filename);
+          return;
+        }
+        const message: OpenFileMessage = { type: OPEN_FILE, filename, mimeType: blob.type, base64: bytesToBase64(bytes) };
+        window.postMessage(message, window.location.origin);
       },
     );
 

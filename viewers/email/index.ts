@@ -1,7 +1,7 @@
 import type { FileType } from '@/config';
 import { bytesToBase64 } from '@/lib/base64';
 import { h } from '@/lib/dom';
-import { matchFileType } from '@/lib/file-types';
+import { detectFileType } from '@/lib/file-types';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
 import { htmlViewer } from '../html';
@@ -152,7 +152,7 @@ class EmailView {
     if (!email.attachments.length) return null;
     const items = email.attachments.map((a, i) => {
       const name = a.filename || `attachment-${i + 1}`;
-      const nestedType = matchFileType(name, a.mimeType);
+      const nestedType = detectFileType(name, a.mimeType, new Uint8Array(a.content));
       const open = nestedType
         ? h('button', { type: 'button', onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
         : canPreview(a) &&

@@ -122,7 +122,8 @@ describe('which saves open the viewer', () => {
     win.document.body.innerHTML = `
       <button data-testid="attachment-item:a.eml--primary-action">a.eml</button>
       <button data-testid="attachment-item:a.eml--secondary-action">Download</button>
-      <button data-testid="attachment-item:b.pdf--primary-action">b.pdf</button>`;
+      <button data-testid="attachment-item:b.pdf--primary-action">b.pdf</button>
+      <button data-testid="attachment-item:mail--primary-action">mail</button>`;
   });
   const save = () => anchorFor(new win.Blob(['x']), 'a.eml').click();
 
@@ -136,6 +137,19 @@ describe('which saves open the viewer', () => {
   it("downloads after a click on the file's download icon", () => {
     click(win.document.querySelector('[data-testid="attachment-item:a.eml--secondary-action"]')!);
     save();
+    expect(onFile).not.toHaveBeenCalled();
+    expect(nativeClick).toHaveBeenCalledOnce();
+  });
+
+  it('catches a clicked file of generic type, which may turn out to be an email', () => {
+    click(win.document.querySelector('[data-testid="attachment-item:mail--primary-action"]')!);
+    anchorFor(new win.Blob(['x'], { type: 'application/octet-stream' }), 'mail').click();
+    expect(onFile).toHaveBeenCalledOnce();
+  });
+
+  it('downloads a clicked file whose type says what it is', () => {
+    click(win.document.querySelector('[data-testid="attachment-item:b.pdf--primary-action"]')!);
+    anchorFor(new win.Blob(['%PDF'], { type: 'application/pdf' }), 'b.pdf').click();
     expect(onFile).not.toHaveBeenCalled();
     expect(nativeClick).toHaveBeenCalledOnce();
   });
