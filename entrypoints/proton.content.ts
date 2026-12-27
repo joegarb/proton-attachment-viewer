@@ -1,7 +1,7 @@
 import { SITE_MATCHES } from '@/config';
 import { relabelAttachments } from '@/lib/attachment-labels';
 import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
-import { matchFileType } from '@/lib/file-types';
+import { detectFileType, matchFileType } from '@/lib/file-types';
 import { OPEN_FILE, SAVE_FILE, type PageFile, type SaveFileMessage } from '@/lib/messages';
 import { ICONS, renderOverlay } from '@/overlay/overlay';
 import type { ViewerHost } from '@/viewers/types';
@@ -36,11 +36,12 @@ const host: ViewerHost = {
 let overlayOpen = false;
 
 function openOverlay(file: PageFile) {
-  const type = matchFileType(file.filename, file.mimeType);
   // A double-click on an attachment's name makes Proton save it twice.
-  if (!type || overlayOpen) return;
-  overlayOpen = true;
+  if (overlayOpen) return;
   const bytes = base64ToBytes(file.base64);
+  const type = detectFileType(file.filename, file.mimeType, bytes);
+  if (!type) return;
+  overlayOpen = true;
 
   const container = document.createElement('div');
   const shadow = container.attachShadow({ mode: 'closed' });

@@ -3,7 +3,7 @@
 // blobs as they get URLs, and when a click would download a file we handle, we hand over
 // the blob and stop the download.
 
-import { matchFileType } from './file-types';
+import { isGenericType, matchFileType } from './file-types';
 
 const BLOB_TTL_MS = 2 * 60 * 1000;
 
@@ -109,7 +109,11 @@ export function watchClicks(
   return () => (clicked && Date.now() - clicked.at < 30_000 ? clicked.name : undefined);
 }
 
-/** Opens a save only if it's a type we handle and the user just clicked that file's name. */
+/**
+ * Catches a save only if the user just clicked that file's name, and it's a type we handle or of
+ * generic type, so it may be one (see detectFileType).
+ */
 export function opensClickedFile(clickedName: () => string | undefined) {
-  return (filename: string, mimeType: string) => matchFileType(filename, mimeType) !== undefined && clickedName() === filename;
+  return (filename: string, mimeType: string) =>
+    clickedName() === filename && (matchFileType(filename, mimeType) !== undefined || isGenericType(mimeType));
 }
