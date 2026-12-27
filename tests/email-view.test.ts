@@ -62,6 +62,16 @@ describe('email viewer', () => {
     expect(root.querySelector('h1')?.textContent).toBe('Your bill');
   });
 
+  it('opens an attached web page whose name and type say nothing about it', async () => {
+    const root = document.createElement('div');
+    const type = FILE_TYPES.find((t) => t.id === 'eml')!;
+    const bytes = new TextEncoder().encode(eml.replaceAll('text/html', 'application/octet-stream').replaceAll('bill.html', 'bill'));
+    await emailViewer.render(root, { filename: 'bill.eml', bytes, type }, { save: () => {} });
+
+    buttons(root, 'Open')[0]!.click();
+    await vi.waitFor(() => expect(root.querySelector('.page')).not.toBeNull());
+  });
+
   it('opens an attached email whose name and type say nothing about it', async () => {
     const root = document.createElement('div');
     const type = FILE_TYPES.find((t) => t.id === 'eml')!;
