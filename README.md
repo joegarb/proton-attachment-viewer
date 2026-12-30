@@ -61,14 +61,15 @@ npm run build:firefox   # Firefox: .output/firefox-mv3
 ## Development
 
 ```sh
-npm run dev           # Chrome, reloads on change
-npm run dev:firefox   # Firefox
+npm run dev            # Chrome, reloads on change
+npm run dev:firefox    # Firefox
 npm test
-npm run compile       # type check
-npm run lint:firefox  # Firefox's add-on checks, after build:firefox
+npm run test:extension # the built extension in Chromium, on a copy of Proton's attachment list
+npm run compile        # type check
+npm run lint:firefox   # Firefox's add-on checks, after build:firefox
 ```
 
-Tests named `*.browser.test.ts` run in headless Firefox and Chrome, for things jsdom gets wrong. Before the first `npm test`, run `npx playwright install firefox chromium`.
+Tests named `*.browser.test.ts` run in headless Firefox and Chrome, for things jsdom gets wrong. `npm run test:extension` builds the Chrome extension and loads it in Chromium on a copy of Proton's attachment list, to check which clicks open the viewer and which download. Before running either, run `npx playwright install firefox chromium`.
 
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
 
