@@ -3,7 +3,11 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { WxtVitest } from 'wxt/testing/vitest-plugin';
 
-const alias = { '@': fileURLToPath(new URL('.', import.meta.url)) };
+const alias = {
+  '@': fileURLToPath(new URL('.', import.meta.url)),
+  // Set by @wxt-dev/i18n's WXT module, which the browser tests run without.
+  '#i18n': fileURLToPath(new URL('.wxt/i18n/index.ts', import.meta.url)),
+};
 
 export default defineConfig({
   test: {
@@ -13,6 +17,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'jsdom',
+          setupFiles: ['tests/i18n-setup.ts'],
           include: ['tests/**/*.test.ts'],
           exclude: ['tests/**/*.browser.test.ts', 'tests/**/*.extension.test.ts'],
         },
@@ -23,6 +28,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['tests/**/*.browser.test.ts'],
+          setupFiles: ['tests/i18n-setup.ts'],
           browser: {
             enabled: true,
             headless: true,

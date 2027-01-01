@@ -2,6 +2,7 @@ import type { FileType } from '@/config';
 import { bytesToBase64 } from '@/lib/base64';
 import { h, redraw } from '@/lib/dom';
 import { detectFileType } from '@/lib/file-types';
+import { i18n } from '#i18n';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
 import { htmlViewer } from '../html';
@@ -55,7 +56,7 @@ class EmailView {
     try {
       await this.open(name, new Uint8Array(a.content), type);
     } catch (error) {
-      this.error = `Couldn't open ${name}. ${(error as Error).message}`;
+      this.error = i18n.t('couldNotOpenAttachment', { name, reason: (error as Error).message });
       this.draw();
     }
   }
@@ -133,21 +134,21 @@ class EmailView {
     return h(
       'section',
       {},
-      h('h1', {}, email.subject || '(no subject)'),
+      h('h1', {}, email.subject || i18n.t('noSubject')),
       h(
         'dl',
         {},
-        row('From', email.from && formatAddress(email.from)),
-        row('To', email.to?.map(formatAddress).join(', ')),
-        row('Cc', email.cc?.map(formatAddress).join(', ')),
+        row(i18n.t('header.from'), email.from && formatAddress(email.from)),
+        row(i18n.t('header.to'), email.to?.map(formatAddress).join(', ')),
+        row(i18n.t('header.cc'), email.cc?.map(formatAddress).join(', ')),
         // Only worth showing when replies would go somewhere other than the sender.
-        row('Reply-To', replyToDiffers(email) ? email.replyTo!.map(formatAddress).join(', ') : undefined),
+        row(i18n.t('header.replyTo'), replyToDiffers(email) ? email.replyTo!.map(formatAddress).join(', ') : undefined),
         (localDate || email.rawDate) &&
           h(
             'div',
             { class: 'row' },
-            h('dt', {}, 'Date'),
-            h('dd', {}, localDate ?? email.rawDate, localDate && email.rawDate && h('span', { class: 'muted' }, ` (sent as ${email.rawDate})`)),
+            h('dt', {}, i18n.t('header.date')),
+            h('dd', {}, localDate ?? email.rawDate, localDate && email.rawDate && h('span', { class: 'muted' }, ` ${i18n.t('sentAs', { date: email.rawDate })}`)),
           ),
       ),
     );
@@ -159,19 +160,19 @@ class EmailView {
       const name = a.filename || `attachment-${i + 1}`;
       const nestedType = detectFileType(name, a.mimeType, new Uint8Array(a.content));
       const open = nestedType
-        ? h('button', { type: 'button', 'data-focus': `open-${i}`, onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
+        ? h('button', { type: 'button', 'data-focus': `open-${i}`, onclick: () => this.openAttached(name, a, nestedType) }, i18n.t('open'))
         : canPreview(a) &&
           h(
             'button',
             { type: 'button', 'data-focus': `preview-${i}`, onclick: () => this.togglePreview(a) },
-            this.preview === a ? 'Hide' : 'Preview',
+            this.preview === a ? i18n.t('hide') : i18n.t('preview'),
           );
       return h(
         'li',
         {},
         h('span', { class: 'name' }, name),
-        h('span', { class: 'muted' }, `${a.mimeType} · ${formatSize(a.content.byteLength)}${a.disposition === 'inline' ? ' · inline' : ''}`),
-        h('span', { class: 'buttons' }, open, h('button', { type: 'button', onclick: () => this.host.save(a.content, name, a.mimeType) }, 'Save')),
+        h('span', { class: 'muted' }, `${a.mimeType} · ${formatSize(a.content.byteLength)}${a.disposition === 'inline' ? ` · ${i18n.t('inline')}` : ''}`),
+        h('span', { class: 'buttons' }, open, h('button', { type: 'button', onclick: () => this.host.save(a.content, name, a.mimeType) }, i18n.t('save'))),
       );
     });
     return h('section', { class: 'attachments' }, h('ul', {}, ...items), this.preview && renderPreview(this.preview));
@@ -179,11 +180,11 @@ class EmailView {
 
   private renderTabs(email: EmailMessage) {
     const tabs: [Tab, string][] = [
-      ['message', 'Message'],
-      ['text', 'Plain text'],
-      ['auth', 'Authentication'],
-      ['headers', 'All headers'],
-      ['source', 'Source'],
+      ['message', i18n.t('tab.message')],
+      ['text', i18n.t('tab.plainText')],
+      ['auth', i18n.t('tab.authentication')],
+      ['headers', i18n.t('tab.allHeaders')],
+      ['source', i18n.t('tab.source')],
     ];
     return renderTabs(tabs, this.tab, (tab) => this.showTab(tab), this.renderTab(email));
   }
@@ -193,7 +194,7 @@ class EmailView {
       case 'message':
         return this.renderMessage(email);
       case 'text':
-        return email.text ? h('pre', { class: 'panel' }, email.text) : h('p', { class: 'panel muted' }, 'This email has no plain-text part.');
+        return email.text ? h('pre', { class: 'panel' }, email.text) : h('p', { class: 'panel muted' }, i18n.t('noPlainText'));
       case 'auth':
         return renderAuth(email);
       case 'headers':
@@ -203,20 +204,19 @@ class EmailView {
               { class: 'panel headers' },
               ...email.headers.map((header) => h('tr', {}, h('th', {}, header.originalKey), h('td', {}, header.value))),
             )
-          : h('p', { class: 'panel muted' }, 'This email has no headers.');
+          : h('p', { class: 'panel muted' }, i18n.t('noHeaders'));
       case 'source':
-        return email.source ? h('pre', { class: 'panel' }, email.source) : h('p', { class: 'panel muted' }, 'No source available.');
+        return email.source ? h('pre', { class: 'panel' }, email.source) : h('p', { class: 'panel muted' }, i18n.t('noSource'));
     }
   }
 
   private renderMessage(email: EmailMessage) {
     if (!email.html) return h('pre', { class: 'panel' }, email.text ?? '');
     return renderHtmlFrame(email.html, email.attachments, {
-      title: 'Message',
+      title: i18n.t('frame.message'),
       allowRemote: this.allowRemote,
       onLoadRemote: () => this.loadRemoteContent(),
-      notice:
-        "Remote content is blocked. Loading it may tell the sender you opened this email, and your IP address (Proton's image proxy doesn't apply here).",
+      notice: i18n.t('remoteBlocked.email'),
     });
   }
 }
@@ -245,12 +245,8 @@ function renderPreview(a: EmailAttachment) {
 
 function renderAuth(email: EmailMessage) {
   const headers = authResults(email).reverse();
-  const note = h(
-    'p',
-    { class: 'muted' },
-    "Each server the email passed through recorded its checks in the email's headers, shown here oldest first. This viewer doesn't check them again. Results recorded before the email reached the recipient's own mail system could have been written by the sender, and servers that relay mail often make later checks fail.",
-  );
-  if (!headers.length) return h('div', { class: 'panel' }, h('p', {}, 'This email has no authentication results.'), note);
+  const note = h('p', { class: 'muted' }, i18n.t('authNote'));
+  if (!headers.length) return h('div', { class: 'panel' }, h('p', {}, i18n.t('noAuthResults')), note);
   return h(
     'div',
     { class: 'panel' },
@@ -262,7 +258,7 @@ function renderAuth(email: EmailMessage) {
         h(
           'div',
           {},
-          h('strong', {}, header.server || 'unknown server'),
+          h('strong', {}, header.server || i18n.t('unknownServer')),
           h('span', { class: 'muted' }, ` · ${header.header}${header.arcInstance ? ` (ARC i=${header.arcInstance})` : ''}`),
         ),
         header.results.length
@@ -280,7 +276,7 @@ function renderAuth(email: EmailMessage) {
                 );
               }),
             )
-          : h('p', { class: 'muted' }, 'No results recorded.'),
+          : h('p', { class: 'muted' }, i18n.t('noResultsRecorded')),
       ),
     ),
   );

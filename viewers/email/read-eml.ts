@@ -1,4 +1,5 @@
 import PostalMime from 'postal-mime';
+import { i18n } from '#i18n';
 import type { EmailAttachment, EmailMessage } from './model';
 
 export async function readEml(bytes: Uint8Array | ArrayBuffer): Promise<EmailMessage> {
@@ -9,7 +10,7 @@ export async function readEml(bytes: Uint8Array | ArrayBuffer): Promise<EmailMes
     attachmentEncoding: 'arraybuffer',
   });
   // postal-mime reads anything, even a file that isn't an email, as an email with no headers.
-  if (!email.headers.length) throw new Error("It's empty, or isn't an email.");
+  if (!email.headers.length) throw new Error(i18n.t('file.notEmail'));
   return {
     ...email,
     rawDate: email.headers.find((h) => h.key === 'date')?.value,

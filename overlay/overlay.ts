@@ -1,4 +1,5 @@
 import { h } from '@/lib/dom';
+import { i18n } from '#i18n';
 import themeCss from '@/lib/theme.css?inline';
 import { viewers } from '@/viewers';
 import type { ViewerFile, ViewerHost } from '@/viewers/types';
@@ -36,7 +37,7 @@ export function renderOverlay(target: ParentNode, file: ViewerFile, host: Viewer
 
   viewer.render(content, file, host).catch((error: Error) => {
     content.replaceChildren(
-      h('p', { class: 'error', role: 'alert' }, `Couldn't open this file. ${error.message} You can still download it with the button at the top.`),
+      h('p', { class: 'error', role: 'alert' }, i18n.t('couldNotOpenFile', { reason: error.message })),
     );
   });
   return root;

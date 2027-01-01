@@ -71,6 +71,8 @@ npm run lint:firefox   # Firefox's add-on checks, after build:firefox
 
 Tests named `*.browser.test.ts` run in headless Firefox and Chrome, for things jsdom gets wrong. `npm run test:extension` builds the Chrome extension and loads it in Chromium on a copy of Proton's attachment list, to check which clicks open the viewer and which download. Before running either, run `npx playwright install firefox chromium`.
 
+The extension's text is in `locales/en.yml`, and it shows in the browser's language when there's a file for it. To add a language, copy that file to `locales/<code>.yml`, translate the messages and set `locale` to the language's code. Proton's attachment labels only change when Proton is in the same language.
+
 The test emails in `tests/fixtures` are made up. `tests/fixtures/make-msg.mjs` builds the `.msg` one.
 
 `store/` holds the icon source, the store listing text and screenshots. To redo the screenshots, take three in Proton with the dark theme, at 2x: the attachment tooltip in a 1280x800 window, then an email's Message tab and `council-tax-bill.html` sent as an attachment, both in Firefox's Responsive Design Mode at 1000x800. Then run `node store/screenshots/make.mjs <one> <two> <three>`, with `-` for any to keep. It needs Firefox.

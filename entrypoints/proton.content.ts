@@ -2,6 +2,7 @@ import { NAME_BUTTON_TESTID, SITE_MATCHES } from '@/config';
 import { attachmentLabel, relabelAttachments } from '@/lib/attachment-labels';
 import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
 import { detectFileType } from '@/lib/file-types';
+import { i18n } from '#i18n';
 import { OPEN_FILE, SAVE_FILE, type PageFile, type SaveFileMessage } from '@/lib/messages';
 import { ICONS, renderOverlay } from '@/overlay/overlay';
 import type { ViewerHost } from '@/viewers/types';
@@ -12,7 +13,11 @@ export default defineContentScript({
   matches: SITE_MATCHES,
   runAt: 'document_start',
   main() {
-    document.addEventListener('DOMContentLoaded', () => relabelAttachments(document, attachmentLabel));
+    // Proton's labels are in Proton's language, so only change them when our text is in that language too.
+    const sameLanguage = () => document.documentElement.lang.split('-')[0]!.toLowerCase() === i18n.t('locale');
+    document.addEventListener('DOMContentLoaded', () =>
+      relabelAttachments(document, (filename) => (sameLanguage() ? attachmentLabel(filename) : undefined)),
+    );
 
     window.addEventListener('message', (event) => {
       if (event.source !== window || event.data?.type !== OPEN_FILE) return;
@@ -61,8 +66,8 @@ function openOverlay(file: PageFile) {
   container.addEventListener('keydown', (event) => event.stopPropagation());
 
   const dialog = renderOverlay(shadow, { filename: file.filename, bytes, type }, host, [
-    { label: 'Download', icon: ICONS.download, onClick: () => host.save(bytes, file.filename, file.mimeType) },
-    { label: 'Close', icon: ICONS.close, onClick: () => dialog.close() },
+    { label: i18n.t('download'), icon: ICONS.download, onClick: () => host.save(bytes, file.filename, file.mimeType) },
+    { label: i18n.t('close'), icon: ICONS.close, onClick: () => dialog.close() },
   ]);
   document.body.append(container);
   dialog.addEventListener('close', () => {

@@ -1,4 +1,5 @@
 import type { Header } from 'postal-mime';
+import { i18n } from '#i18n';
 
 export interface AuthMethodResult {
   method: string;
@@ -83,15 +84,15 @@ export function parseReceivedSpf(header: string, value: string): AuthResultsHead
 }
 
 // Microsoft's compauth reason codes, by their first digit.
-const COMPAUTH_REASONS: Record<string, string> = {
-  '0': 'failed',
-  '1': 'passed',
-  '2': 'soft-passed',
-  '3': "wasn't run",
-  '4': 'was skipped, for example because the mail came through a service the receiver trusts',
-  '6': 'failed',
-  '7': 'passed',
-  '9': 'was skipped, for example because the mail came through a service the receiver trusts',
+const COMPAUTH_REASONS: Record<string, `compauth.${'failed' | 'passed' | 'softPassed' | 'notRun' | 'skipped'}`> = {
+  '0': 'compauth.failed',
+  '1': 'compauth.passed',
+  '2': 'compauth.softPassed',
+  '3': 'compauth.notRun',
+  '4': 'compauth.skipped',
+  '6': 'compauth.failed',
+  '7': 'compauth.passed',
+  '9': 'compauth.skipped',
 };
 
 /**
@@ -100,15 +101,14 @@ const COMPAUTH_REASONS: Record<string, string> = {
 export function explain({ method, result, details }: AuthMethodResult): string | undefined {
   if (method === 'dmarc') {
     const action = details.match(/\baction=([\w.]+)/i)?.[1]?.toLowerCase();
-    if (action === 'oreject') return 'The sender asks for failing mail to be rejected, but this server delivered it anyway.';
-    if (action === 'pct.reject' || action === 'pct.quarantine')
-      return "The sender's policy only applies to some failing mail, and this message was let through.";
+    if (action === 'oreject') return i18n.t('dmarc.override');
+    if (action === 'pct.reject' || action === 'pct.quarantine') return i18n.t('dmarc.partial');
   }
   if (method === 'compauth') {
     const reason = details.match(/\breason=(\d)\d\d/i)?.[1];
     const meaning = reason && COMPAUTH_REASONS[reason];
-    const base = "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals";
-    return meaning ? `${base}: it ${meaning}.` : `${base}${result === 'none' ? '' : `: ${result}`}.`;
+    if (meaning) return i18n.t(meaning);
+    return result === 'none' ? i18n.t('compauth.none') : i18n.t('compauth.result', { result });
   }
   return undefined;
 }

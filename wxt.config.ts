@@ -4,6 +4,7 @@ import { defineConfig } from 'wxt';
 import { SITE_MATCHES } from './config';
 
 export default defineConfig({
+  modules: ['@wxt-dev/i18n/module'],
   // MV3 on Firefox too, so the download hook can run in Proton's own JavaScript (`world: "MAIN"`).
   manifestVersion: 3,
   vite: () => ({
@@ -18,8 +19,10 @@ export default defineConfig({
     resolve: { alias: { 'iconv-lite': resolve(import.meta.dirname, 'lib/iconv-lite-stub.ts') } },
   }),
   manifest: ({ browser }) => ({
-    name: 'Attachment Viewer for Proton Mail',
-    description: "Previews attachments Proton Mail can't natively preview, including emails (.eml, .msg) and web pages (.html), right inside Proton.",
+    // From locales/en.yml.
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     host_permissions: SITE_MATCHES,
     ...(browser === 'firefox' && {
       browser_specific_settings: {

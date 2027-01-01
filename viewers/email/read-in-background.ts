@@ -1,4 +1,5 @@
 import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
+import { i18n } from '#i18n';
 import type { EmailAttachment, EmailMessage } from './model';
 
 // Emails are read in the background script, not in Proton's page. In Firefox, an extension
@@ -31,10 +32,10 @@ export async function readInBackground(reader: string, bytes: Uint8Array): Promi
 export function messagingError(message: string) {
   // Chrome leaves the old extension's scripts running in open tabs after an update or restart, cut off from the new one.
   if (/context invalidated|receiving end does not exist/i.test(message)) {
-    return 'The extension was updated or restarted after this page loaded. Reload the page, then try again.';
+    return i18n.t('file.extensionUpdated');
   }
   // Chrome's limit for a message, which a 40 MB email goes over.
-  if (/maximum allowed size/i.test(message)) return "It's too big to open here.";
+  if (/maximum allowed size/i.test(message)) return i18n.t('file.tooBig');
   return message;
 }
 

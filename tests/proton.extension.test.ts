@@ -25,7 +25,7 @@ const files = [
 const nameTestid = (name: string) => `${NAME_BUTTON_TESTID.prefix}${name}${NAME_BUTTON_TESTID.suffix}`;
 const downloadTestid = (name: string) => `${ATTACHMENT_ITEM.testid}:${name}${ATTACHMENT_ITEM.downloadSuffix}`;
 
-const page = `<!DOCTYPE html><html><body>
+const page = `<!DOCTYPE html><html lang="en-US"><body>
 ${files
   .map(
     (f) => `<div data-testid="${ATTACHMENT_ITEM.testid}">
@@ -147,5 +147,19 @@ describe('the extension in a copy of Proton', () => {
 
   it('labels a name ending in .bin "Download or preview"', async () => {
     expect(await tab.getAttribute(`[data-testid="${nameTestid('notes.bin')}"]`, 'title')).toBe('Download or preview notes.bin');
+  });
+
+  it("leaves Proton's labels alone when Proton is in a language the extension has no text for", async () => {
+    const testid = nameTestid('andere.bin');
+    await tab.evaluate((testid) => {
+      document.documentElement.lang = 'de-DE';
+      const button = Object.assign(document.createElement('button'), { title: 'Herunterladen andere.bin', textContent: 'andere.bin' });
+      button.dataset.testid = testid;
+      document.body.append(button);
+    }, testid);
+    await tab.hover(`[data-testid="${testid}"]`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(await tab.getAttribute(`[data-testid="${testid}"]`, 'title')).toBe('Herunterladen andere.bin');
+    await tab.evaluate(() => (document.documentElement.lang = 'en-US'));
   });
 });

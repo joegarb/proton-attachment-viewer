@@ -1,0 +1,77 @@
+locale: en
+
+extName: Attachment Viewer for Proton Mail
+extDescription: Previews attachments Proton Mail can't natively preview, including emails (.eml, .msg) and web pages (.html), right inside Proton.
+
+# Put in place of Proton's "Download" before an attachment's name, on its button and in its tooltip.
+label:
+  preview: Preview
+  # For an attachment that may or may not open in the viewer.
+  downloadOrPreview: Download or preview
+
+download: Download
+close: Close
+open: Open
+preview: Preview
+hide: Hide
+save: Save
+loadRemoteContent: Load remote content
+
+couldNotOpenFile: Couldn't open this file. {reason} You can still download it with the button at the top.
+couldNotOpenAttachment: Couldn't open {name}. {reason}
+file:
+  damaged: It's damaged, or isn't an Outlook message.
+  notEmail: It's empty, or isn't an email.
+  tooBig: It's too big to open here.
+  extensionUpdated: The extension was updated or restarted after this page loaded. Reload the page, then try again.
+
+header:
+  from: From
+  to: To
+  cc: Cc
+  replyTo: Reply-To
+  date: Date
+sentAs: "(sent as {date})"
+noSubject: "(no subject)"
+# An attachment shown in the email's body, such as a logo.
+inline: inline
+
+tab:
+  message: Message
+  plainText: Plain text
+  authentication: Authentication
+  allHeaders: All headers
+  source: Source
+  # Shows a web page as it looks.
+  page: Page
+
+noPlainText: This email has no plain-text part.
+noHeaders: This email has no headers.
+noSource: No source available.
+
+# What screen readers call the frame showing an email's message, or a web page.
+frame:
+  message: Message
+  webPage: Web page
+
+remoteBlocked:
+  email: Remote content is blocked. Loading it may tell the sender you opened this email, and your IP address (Proton's image proxy doesn't apply here).
+  page: Remote content is blocked. Loading it may tell the sender you opened this file, and your IP address (Proton's image proxy doesn't apply here). Scripts still won't run.
+pageWarning: Scripts don't run here. Web pages sent as attachments are often used to fake sign-in pages. Only enter a password or card details on a site it links to if you trust the sender.
+pageRedirect: This page tries to send you to {link}. That was blocked, so you can check the address before opening it.
+
+authNote: Each server the email passed through recorded its checks in the email's headers, shown here oldest first. This viewer doesn't check them again. Results recorded before the email reached the recipient's own mail system could have been written by the sender, and servers that relay mail often make later checks fail.
+noAuthResults: This email has no authentication results.
+noResultsRecorded: No results recorded.
+unknownServer: unknown server
+dmarc:
+  override: The sender asks for failing mail to be rejected, but this server delivered it anyway.
+  partial: The sender's policy only applies to some failing mail, and this message was let through.
+compauth:
+  none: Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals.
+  result: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: {result}."
+  failed: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: it failed."
+  passed: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: it passed."
+  softPassed: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: it soft-passed."
+  notRun: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: it wasn't run."
+  skipped: "Microsoft's own overall verdict, combining SPF, DKIM, DMARC and other signals: it was skipped, for example because the mail came through a service the receiver trusts."

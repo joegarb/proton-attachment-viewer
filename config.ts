@@ -21,12 +21,9 @@ export const ATTACHMENT_ITEM = { testid: 'attachment-item', downloadSuffix: '--s
  * Proton labels an attachment it can't preview "Download <name>", on its name button and in
  * its tooltip. For the types we show, we label it "Preview <name>", as Proton does for its own
  * previews. A name with no extension may be an email or not: the click previews or downloads it.
+ * The words are under "label" in locales/en.yml.
  */
-export const ATTACHMENT_LABELS = {
-  tooltipSelector: '[role="tooltip"]',
-  preview: 'Preview',
-  downloadOrPreview: 'Download or preview',
-};
+export const ATTACHMENT_LABELS = { tooltipSelector: '[role="tooltip"]' };
 
 export type ViewerId = 'email' | 'html';
 
