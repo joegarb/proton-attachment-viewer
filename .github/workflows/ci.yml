@@ -24,6 +24,6 @@ jobs:
       - run: npm run compile
       - run: npx playwright install --with-deps firefox chromium
       - run: npm test
-      - run: npm run build
+      - run: npm run test:extension # builds the Chrome extension first
       - run: npm run build:firefox
       - run: npm run lint:firefox

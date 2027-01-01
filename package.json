@@ -14,7 +14,8 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "test": "vitest run"
+    "test": "vitest run --project unit --project browser",
+    "test:extension": "wxt build && vitest run --project extension"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
