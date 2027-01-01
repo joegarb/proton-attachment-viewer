@@ -20,13 +20,13 @@
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
     "@vitest/browser-playwright": "^5.1.2",
-    "jsdom": "^31.0.1",
-    "playwright": "^1.66.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.1.5",
+    "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vite-plugin-node-polyfills": "^0.28.0",
     "vitest": "^5.1.2",
-    "web-ext": "^10.9.0",
+    "web-ext": "^10.10.0",
     "wxt": "^0.21.3"
   },
   "dependencies": {
