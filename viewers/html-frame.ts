@@ -122,13 +122,14 @@ export function buildSrcdoc(html: string, attachments: EmailAttachment[], allowR
 export function renderHtmlFrame(
   html: string,
   attachments: EmailAttachment[],
-  { allowRemote, onLoadRemote, notice }: { allowRemote: boolean; onLoadRemote: () => void; notice: string },
+  { title, allowRemote, onLoadRemote, notice }: { title: string; allowRemote: boolean; onLoadRemote: () => void; notice: string },
 ) {
   const remoteNotice =
     !allowRemote &&
     hasRemoteContentOnce(html) &&
     h('div', { class: 'notice' }, notice, h('button', { type: 'button', onclick: onLoadRemote }, 'Load remote content'));
   const frame = h('iframe', {
+    title,
     class: 'html-frame',
     // No allow-scripts or allow-same-origin: the HTML can't run code or reach the page.
     sandbox: 'allow-popups allow-popups-to-escape-sandbox',

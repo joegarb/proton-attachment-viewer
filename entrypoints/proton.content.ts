@@ -1,4 +1,4 @@
-import { SITE_MATCHES } from '@/config';
+import { NAME_BUTTON_TESTID, SITE_MATCHES } from '@/config';
 import { attachmentLabel, relabelAttachments } from '@/lib/attachment-labels';
 import { base64ToBytes, bytesToBase64 } from '@/lib/base64';
 import { detectFileType } from '@/lib/file-types';
@@ -43,26 +43,34 @@ function openOverlay(file: PageFile) {
 
   const container = document.createElement('div');
   const shadow = container.attachShadow({ mode: 'closed' });
+  // The attachment's name, to focus again on closing. It has usually lost focus by now (and a
+  // click doesn't focus it at all in Firefox or Safari on a Mac), so look it up, preferring the
+  // focused one if files share a name.
+  const testid = `${NAME_BUTTON_TESTID.prefix}${file.filename}${NAME_BUTTON_TESTID.suffix}`;
+  const focused = document.activeElement as HTMLElement | null;
+  const opener = focused?.dataset.testid === testid ? focused : document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(testid)}"]`);
 
-  const close = () => {
-    overlayOpen = false;
-    container.remove();
-    document.removeEventListener('keydown', onEscape, true);
-  };
   const onEscape = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.stopPropagation();
-      close();
+      dialog.close();
     }
   };
   document.addEventListener('keydown', onEscape, true);
   // Keep Proton's keyboard shortcuts from acting on the mailbox while the overlay is open.
   container.addEventListener('keydown', (event) => event.stopPropagation());
 
-  renderOverlay(shadow, { filename: file.filename, bytes, type }, host, [
+  const dialog = renderOverlay(shadow, { filename: file.filename, bytes, type }, host, [
     { label: 'Download', icon: ICONS.download, onClick: () => host.save(bytes, file.filename, file.mimeType) },
-    { label: 'Close', icon: ICONS.close, onClick: close },
+    { label: 'Close', icon: ICONS.close, onClick: () => dialog.close() },
   ]);
   document.body.append(container);
+  dialog.addEventListener('close', () => {
+    overlayOpen = false;
+    container.remove();
+    document.removeEventListener('keydown', onEscape, true);
+    opener?.focus();
+  });
+  dialog.showModal();
   (shadow.querySelector('.icon-button:last-of-type') as HTMLElement | null)?.focus();
 }

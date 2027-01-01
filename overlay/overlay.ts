@@ -16,15 +16,19 @@ export const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
 };
 
-/** The window shared by every viewer: a bar with the file name and buttons, and the viewer below. */
+/**
+ * The window shared by every viewer: a bar with the file name and buttons, and the viewer below.
+ * A <dialog>, so that showModal() keeps keyboard focus out of the page behind it.
+ */
 export function renderOverlay(target: ParentNode, file: ViewerFile, host: ViewerHost, buttons: OverlayButton[]) {
   const viewer = viewers[file.type.viewer];
   target.append(h('style', {}, themeCss + overlayCss + viewer.css));
 
-  const content = h('div', { class: 'content' });
+  // Focusable, for when the viewer redraws without the element that had focus (see redraw).
+  const content = h('div', { class: 'content', tabindex: '-1' });
   const root = h(
-    'div',
-    { class: 'pav overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': file.filename },
+    'dialog',
+    { class: 'pav overlay', 'aria-label': file.filename },
     h('header', { class: 'bar' }, h('span', { class: 'filename', title: file.filename }, file.filename), ...buttons.map(iconButton)),
     content,
   );
@@ -32,7 +36,7 @@ export function renderOverlay(target: ParentNode, file: ViewerFile, host: Viewer
 
   viewer.render(content, file, host).catch((error: Error) => {
     content.replaceChildren(
-      h('p', { class: 'error' }, `Couldn't open this file. ${error.message} You can still download it with the button at the top.`),
+      h('p', { class: 'error', role: 'alert' }, `Couldn't open this file. ${error.message} You can still download it with the button at the top.`),
     );
   });
   return root;

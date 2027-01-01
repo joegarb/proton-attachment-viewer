@@ -45,6 +45,7 @@ ${btoa(eml)}
 `;
 
 const buttons = (root: HTMLElement, label: string) => [...root.querySelectorAll('button')].filter((b) => b.textContent === label);
+const tab = (root: HTMLElement, label: string) => [...root.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) => t.textContent === label)!;
 
 async function render(text: string) {
   const root = document.createElement('div');
@@ -91,13 +92,33 @@ describe('email viewer', () => {
 
   it("shows the file's text as its source", async () => {
     const root = await render(eml);
-    buttons(root, 'Source')[0]!.click();
-    expect(root.querySelector('pre.panel')?.textContent).toBe(eml);
+    tab(root, 'Source').click();
+    expect(root.querySelector('[role="tabpanel"] pre')?.textContent).toBe(eml);
+  });
+
+  it('moves between tabs with the arrow keys, keeping focus on the chosen tab', async () => {
+    const root = await render(eml);
+    document.body.append(root);
+    tab(root, 'Message').focus();
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(document.activeElement).toBe(tab(root, 'Source'));
+    expect(tab(root, 'Source').getAttribute('aria-selected')).toBe('true');
+    expect(root.querySelector('[role="tabpanel"]')?.getAttribute('aria-label')).toBe('Source');
+    root.remove();
+  });
+
+  it('keeps focus on a button that redraws the view', async () => {
+    const root = await render(eml.replace('text/html', 'text/plain').replaceAll('bill.html', 'bill.txt'));
+    document.body.append(root);
+    buttons(root, 'Preview')[0]!.focus();
+    buttons(root, 'Preview')[0]!.click();
+    expect(document.activeElement).toBe(buttons(root, 'Hide')[0]);
+    root.remove();
   });
 
   it("says why an attachment couldn't be opened", async () => {
     const root = await render(forwardedAs('empty.eml').replace(btoa(eml), ''));
     buttons(root, 'Open')[0]!.click();
-    await vi.waitFor(() => expect(root.querySelector('.error')?.textContent).toBe("Couldn't open empty.eml. It's empty, or isn't an email."));
+    await vi.waitFor(() => expect(root.querySelector('[role="alert"]')?.textContent).toBe("Couldn't open empty.eml. It's empty, or isn't an email."));
   });
 });

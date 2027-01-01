@@ -122,6 +122,21 @@ describe('the extension in a copy of Proton', () => {
     expect(viewer).toContain("Couldn't open this file. It's damaged, or isn't an Outlook message.");
   });
 
+  it('keeps keyboard focus in the viewer, and gives it back to the attachment on closing', async () => {
+    const focused = () => tab.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName);
+    await tab.click(`[data-testid="${nameTestid('forwarded.bin')}"]`);
+    // As in real Proton, where focus has moved elsewhere by the time the viewer opens.
+    await tab.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await expect.poll(viewerText).toContain('Fwd: Original notice');
+    for (let i = 0; i < 20; i++) {
+      await tab.keyboard.press('Tab');
+      // Focus inside the viewer's closed shadow root shows as its host, a DIV.
+      expect(await focused()).toMatch(/^(DIV|BODY)$/);
+    }
+    await tab.keyboard.press('Escape');
+    await expect.poll(focused).toBe(nameTestid('forwarded.bin'));
+  });
+
   it.each(['notes.bin', 'report.pdf'])('downloads %s, which it has no viewer for', async (name) => {
     expect(await click(nameTestid(name))).toEqual({ viewer: '', downloaded: name });
   });
