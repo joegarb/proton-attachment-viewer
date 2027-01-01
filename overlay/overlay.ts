@@ -31,7 +31,9 @@ export function renderOverlay(target: ParentNode, file: ViewerFile, host: Viewer
   target.append(root);
 
   viewer.render(content, file, host).catch((error: Error) => {
-    content.replaceChildren(h('p', { class: 'error' }, `Couldn't open this file: ${error.message}`));
+    content.replaceChildren(
+      h('p', { class: 'error' }, `Couldn't open this file. ${error.message} You can still download it with the button at the top.`),
+    );
   });
   return root;
 }

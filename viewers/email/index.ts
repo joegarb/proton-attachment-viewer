@@ -39,9 +39,14 @@ class EmailView {
   ) {}
 
   async open(filename: string, bytes: Uint8Array, type: FileType) {
-    this.stack.push(
-      type.viewer === 'email' ? { filename, email: await readInBackground(type.id, bytes) } : { filename, page: { filename, bytes, type } },
-    );
+    if (type.viewer === 'email') {
+      const email = await readInBackground(type.id, bytes);
+      // Not sent back by the background script, as it would double the size of its reply.
+      if (type.id === 'eml') email.source = decodeText(bytes);
+      this.stack.push({ filename, email });
+    } else {
+      this.stack.push({ filename, page: { filename, bytes, type } });
+    }
     this.reset();
   }
 
@@ -49,7 +54,7 @@ class EmailView {
     try {
       await this.open(name, new Uint8Array(a.content), type);
     } catch (error) {
-      this.error = `Couldn't open ${name}: ${(error as Error).message}`;
+      this.error = `Couldn't open ${name}. ${(error as Error).message}`;
       this.draw();
     }
   }

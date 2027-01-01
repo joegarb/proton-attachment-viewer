@@ -44,6 +44,14 @@ describe('parsing', () => {
   });
 });
 
+describe('files that are not emails', () => {
+  it('says so, instead of showing an empty email', async () => {
+    for (const text of ['', 'Just some notes.\n\nNothing else.\n']) {
+      await expect(readEml(new TextEncoder().encode(text))).rejects.toThrow("It's empty, or isn't an email.");
+    }
+  });
+});
+
 describe('text', () => {
   it('reads UTF-8, and falls back to Windows-1252 for 8-bit text', () => {
     expect(decodeText(new TextEncoder().encode('café'))).toBe('café');

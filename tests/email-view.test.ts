@@ -46,6 +46,13 @@ ${btoa(eml)}
 
 const buttons = (root: HTMLElement, label: string) => [...root.querySelectorAll('button')].filter((b) => b.textContent === label);
 
+async function render(text: string) {
+  const root = document.createElement('div');
+  const type = FILE_TYPES.find((t) => t.id === 'eml')!;
+  await emailViewer.render(root, { filename: 'bill.eml', bytes: new TextEncoder().encode(text), type }, { save: () => {} });
+  return root;
+}
+
 describe('email viewer', () => {
   it('opens an attached web page in the web page viewer, and goes back to the email', async () => {
     const root = document.createElement('div');
@@ -80,5 +87,17 @@ describe('email viewer', () => {
 
     buttons(root, 'Open')[0]!.click();
     await vi.waitFor(() => expect(root.querySelector('h1')?.textContent).toBe('Your bill'));
+  });
+
+  it("shows the file's text as its source", async () => {
+    const root = await render(eml);
+    buttons(root, 'Source')[0]!.click();
+    expect(root.querySelector('pre.panel')?.textContent).toBe(eml);
+  });
+
+  it("says why an attachment couldn't be opened", async () => {
+    const root = await render(forwardedAs('empty.eml').replace(btoa(eml), ''));
+    buttons(root, 'Open')[0]!.click();
+    await vi.waitFor(() => expect(root.querySelector('.error')?.textContent).toBe("Couldn't open empty.eml. It's empty, or isn't an email."));
   });
 });
