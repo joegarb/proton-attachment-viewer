@@ -6,7 +6,7 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type BrowserContext, type Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ATTACHMENT_ITEM, NAME_BUTTON_TESTID } from '@/config';
 
 const root = join(import.meta.dirname, '..');
@@ -17,6 +17,7 @@ const files = [
   { name: 'forwarded.bin', type: 'application/octet-stream', data: base64('tests/fixtures/forwarded.eml') },
   { name: 'outlook-item.bin', type: 'application/octet-stream', data: base64('tests/fixtures/forwarded.msg') },
   { name: 'bill.bin', type: 'application/octet-stream', data: base64('store/screenshots/council-tax-bill.html') },
+  { name: 'damaged.msg', type: 'application/vnd.ms-outlook', data: readFileSync(join(root, 'tests/fixtures/forwarded.msg')).subarray(0, 600).toString('base64') },
   { name: 'notes.bin', type: 'application/octet-stream', data: Buffer.from('Dear Sam,\n\nThese are my notes.\n').toString('base64') },
   { name: 'report.pdf', type: 'application/pdf', data: Buffer.from('%PDF-1.7\n').toString('base64') },
 ];
@@ -96,10 +97,13 @@ async function click(testid: string) {
   );
   await tab.click(`[data-testid="${testid}"]`);
   const downloaded = await download;
-  const text = await viewerText();
-  if (text) await tab.keyboard.press('Escape');
-  return { viewer: text, downloaded };
+  return { viewer: await viewerText(), downloaded };
 }
+
+// So a failed check doesn't leave the viewer open over the next one.
+afterEach(async () => {
+  if (await viewerText()) await tab.keyboard.press('Escape');
+});
 
 describe('the extension in a copy of Proton', () => {
   it.each([
@@ -111,6 +115,26 @@ describe('the extension in a copy of Proton', () => {
     const { viewer, downloaded } = await click(nameTestid(name));
     expect(viewer).toContain(shows);
     expect(downloaded).toBeNull();
+  });
+
+  it('says plainly when a file is damaged', async () => {
+    const { viewer } = await click(nameTestid('damaged.msg'));
+    expect(viewer).toContain("Couldn't open this file. It's damaged, or isn't an Outlook message.");
+  });
+
+  it('keeps keyboard focus in the viewer, and gives it back to the attachment on closing', async () => {
+    const focused = () => tab.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName);
+    await tab.click(`[data-testid="${nameTestid('forwarded.bin')}"]`);
+    // As in real Proton, where focus has moved elsewhere by the time the viewer opens.
+    await tab.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await expect.poll(viewerText).toContain('Fwd: Original notice');
+    for (let i = 0; i < 20; i++) {
+      await tab.keyboard.press('Tab');
+      // Focus inside the viewer's closed shadow root shows as its host, a DIV.
+      expect(await focused()).toMatch(/^(DIV|BODY)$/);
+    }
+    await tab.keyboard.press('Escape');
+    await expect.poll(focused).toBe(nameTestid('forwarded.bin'));
   });
 
   it.each(['notes.bin', 'report.pdf'])('downloads %s, which it has no viewer for', async (name) => {

@@ -17,7 +17,8 @@
   color: var(--pav-muted);
 }
 
-.page > section {
+.page > [role='tabpanel'],
+.page > [role='tabpanel'] > section {
   flex: 1;
   display: flex;
   flex-direction: column;

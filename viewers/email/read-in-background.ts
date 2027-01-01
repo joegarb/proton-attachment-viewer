@@ -19,7 +19,23 @@ export type ReadEmailReply = { email: Omit<EmailMessage, 'attachments'> & { atta
 /** In the viewer: has the background script read the email. */
 export async function readInBackground(reader: string, bytes: Uint8Array): Promise<EmailMessage> {
   const request: ReadEmailRequest = { type: READ_EMAIL, reader, base64: bytesToBase64(bytes) };
-  return fromReply(await browser.runtime.sendMessage(request));
+  let reply: ReadEmailReply;
+  try {
+    reply = await browser.runtime.sendMessage(request);
+  } catch (error) {
+    throw new Error(messagingError((error as Error).message));
+  }
+  return fromReply(reply);
+}
+
+export function messagingError(message: string) {
+  // Chrome leaves the old extension's scripts running in open tabs after an update or restart, cut off from the new one.
+  if (/context invalidated|receiving end does not exist/i.test(message)) {
+    return 'The extension was updated or restarted after this page loaded. Reload the page, then try again.';
+  }
+  // Chrome's limit for a message, which a 40 MB email goes over.
+  if (/maximum allowed size/i.test(message)) return "It's too big to open here.";
+  return message;
 }
 
 /** In the background script. */

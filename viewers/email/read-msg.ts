@@ -13,30 +13,35 @@ globalThis.Buffer ??= Buffer;
 const MsgReader: typeof msgreader = (msgreader as unknown as { default?: typeof msgreader }).default ?? msgreader;
 
 export async function readMsg(bytes: Uint8Array): Promise<EmailMessage> {
-  const reader = new MsgReader(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength));
-  const data = reader.getFileData();
-  if (data.error) throw new Error(data.error);
+  try {
+    const reader = new MsgReader(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+    const data = reader.getFileData();
+    if (data.error) throw new Error(data.error);
 
-  // Received mail keeps its original internet headers, which give us Reply-To, the Date as
-  // sent and the authentication results. Drafts and sent items don't have them.
-  const original = data.headers ? await PostalMime.parse(`${data.headers.trim()}\r\n\r\n`) : undefined;
-  const recipients = (type: 'to' | 'cc') =>
-    data.recipients?.filter((r) => r.recipType === type).map((r) => mailbox(r.name, r.smtpAddress ?? r.email));
+    // Received mail keeps its original internet headers, which give us Reply-To, the Date as
+    // sent and the authentication results. Drafts and sent items don't have them.
+    const original = data.headers ? await PostalMime.parse(`${data.headers.trim()}\r\n\r\n`) : undefined;
+    const recipients = (type: 'to' | 'cc') =>
+      data.recipients?.filter((r) => r.recipType === type).map((r) => mailbox(r.name, r.smtpAddress ?? r.email));
 
-  return {
-    subject: data.subject,
-    from: mailbox(data.senderName, data.senderSmtpAddress ?? data.senderEmail),
-    to: recipients('to'),
-    cc: recipients('cc'),
-    replyTo: original?.replyTo,
-    date: data.clientSubmitTime ?? data.messageDeliveryTime ?? data.creationTime,
-    rawDate: original?.headers.find((h) => h.key === 'date')?.value,
-    headers: original?.headers ?? [],
-    html: htmlBody(data),
-    text: data.body,
-    attachments: (data.attachments ?? []).map((a) => attachment(reader, a)),
-    source: data.headers,
-  };
+    return {
+      subject: data.subject,
+      from: mailbox(data.senderName, data.senderSmtpAddress ?? data.senderEmail),
+      to: recipients('to'),
+      cc: recipients('cc'),
+      replyTo: original?.replyTo,
+      date: data.clientSubmitTime ?? data.messageDeliveryTime ?? data.creationTime,
+      rawDate: original?.headers.find((h) => h.key === 'date')?.value,
+      headers: original?.headers ?? [],
+      html: htmlBody(data),
+      text: data.body,
+      attachments: (data.attachments ?? []).map((a) => attachment(reader, a)),
+      source: data.headers,
+    };
+  } catch {
+    // msgreader's errors, such as "Offset is outside the bounds of the DataView", mean nothing to people.
+    throw new Error("It's damaged, or isn't an Outlook message.");
+  }
 }
 
 function mailbox(name: string | undefined, address: string | undefined): Mailbox {

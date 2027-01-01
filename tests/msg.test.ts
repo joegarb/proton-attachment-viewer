@@ -52,4 +52,11 @@ describe('file types', () => {
     expect(matchFileType('meeting.msg', 'message/rfc822')?.id).toBe('msg');
     expect(matchFileType('forwarded', 'message/rfc822')?.id).toBe('eml');
   });
+
+  it('says a damaged file is damaged, not what the reading library tripped over', async () => {
+    const bytes = readFileSync(join(import.meta.dirname, 'fixtures', 'forwarded.msg'));
+    for (const damaged of [bytes.subarray(0, 600), bytes.subarray(0, bytes.length / 2), new Uint8Array(0)]) {
+      await expect(readMsg(damaged)).rejects.toThrow("It's damaged, or isn't an Outlook message.");
+    }
+  });
 });

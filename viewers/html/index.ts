@@ -1,7 +1,8 @@
-import { h } from '@/lib/dom';
+import { h, redraw } from '@/lib/dom';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
 import sharedCss from '../shared.css?inline';
+import { renderTabs } from '../tabs';
 import type { Viewer } from '../types';
 import css from './html.css?inline';
 
@@ -20,8 +21,8 @@ export const htmlViewer: Viewer = {
       ['page', 'Page'],
       ['source', 'Source'],
     ];
-    const draw = () =>
-      root.replaceChildren(
+    const draw = (): void =>
+      redraw(root, [
         h(
           'div',
           { class: 'page' },
@@ -42,23 +43,22 @@ export const htmlViewer: Viewer = {
                 '. That was blocked, so you can check the address before opening it.',
               ),
             ),
-          h(
-            'nav',
-            { class: 'tabs' },
-            ...tabs.map(([id, label]) =>
-              h('button', { type: 'button', class: id === tab ? 'active' : '', onclick: () => ((tab = id), draw()) }, label),
-            ),
+          ...renderTabs(
+            tabs,
+            tab,
+            (id) => ((tab = id), draw()),
+            tab === 'page'
+              ? renderHtmlFrame(html, [], {
+                  title: 'Web page',
+                  allowRemote,
+                  onLoadRemote: () => ((allowRemote = true), draw()),
+                  notice:
+                    "Remote content is blocked. Loading it may tell the sender you opened this file, and your IP address (Proton's image proxy doesn't apply here). Scripts still won't run.",
+                })
+              : h('pre', { class: 'panel' }, html),
           ),
-          tab === 'page'
-            ? renderHtmlFrame(html, [], {
-                allowRemote,
-                onLoadRemote: () => ((allowRemote = true), draw()),
-                notice:
-                  "Remote content is blocked. Loading it may tell the sender you opened this file, and your IP address (Proton's image proxy doesn't apply here). Scripts still won't run.",
-              })
-            : h('pre', { class: 'panel' }, html),
         ),
-      );
+      ]);
     draw();
   },
 };

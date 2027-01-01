@@ -1,10 +1,11 @@
 import type { FileType } from '@/config';
 import { bytesToBase64 } from '@/lib/base64';
-import { h } from '@/lib/dom';
+import { h, redraw } from '@/lib/dom';
 import { detectFileType } from '@/lib/file-types';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
 import { htmlViewer } from '../html';
+import { renderTabs } from '../tabs';
 import htmlCss from '../html/html.css?inline';
 import sharedCss from '../shared.css?inline';
 import type { Viewer, ViewerFile, ViewerHost } from '../types';
@@ -39,9 +40,14 @@ class EmailView {
   ) {}
 
   async open(filename: string, bytes: Uint8Array, type: FileType) {
-    this.stack.push(
-      type.viewer === 'email' ? { filename, email: await readInBackground(type.id, bytes) } : { filename, page: { filename, bytes, type } },
-    );
+    if (type.viewer === 'email') {
+      const email = await readInBackground(type.id, bytes);
+      // Not sent back by the background script, as it would double the size of its reply.
+      if (type.id === 'eml') email.source = decodeText(bytes);
+      this.stack.push({ filename, email });
+    } else {
+      this.stack.push({ filename, page: { filename, bytes, type } });
+    }
     this.reset();
   }
 
@@ -49,7 +55,7 @@ class EmailView {
     try {
       await this.open(name, new Uint8Array(a.content), type);
     } catch (error) {
-      this.error = `Couldn't open ${name}: ${(error as Error).message}`;
+      this.error = `Couldn't open ${name}. ${(error as Error).message}`;
       this.draw();
     }
   }
@@ -79,30 +85,29 @@ class EmailView {
     this.tab = 'message';
     this.allowRemote = false;
     this.preview = null;
-    this.draw();
+    // Another email or page: nothing to keep focus on.
+    this.draw({ keepFocus: false });
   }
 
-  private draw() {
+  private draw({ keepFocus = true } = {}) {
     const level = this.stack.at(-1)!;
     if ('page' in level) {
       const page = h('div', {});
-      this.root.replaceChildren(h('div', { class: 'nested-page' }, this.renderCrumbs(), page));
+      redraw(this.root, [h('div', { class: 'nested-page' }, this.renderCrumbs(), page)], { keepFocus });
       void htmlViewer.render(page, level.page, this.host);
       return;
     }
     const { email } = level;
-    this.root.replaceChildren(
-      h(
-        'div',
-        { class: 'email' },
-        this.stack.length > 1 && this.renderCrumbs(),
-        this.renderHeaderBlock(email),
-        this.error && h('p', { class: 'error' }, this.error),
-        this.renderAttachments(email),
-        this.renderTabs(),
-        this.renderTab(email),
-      ),
+    const view = h(
+      'div',
+      { class: 'email' },
+      this.stack.length > 1 && this.renderCrumbs(),
+      this.renderHeaderBlock(email),
+      this.error && h('p', { class: 'error', role: 'alert' }, this.error),
+      this.renderAttachments(email),
+      ...this.renderTabs(email),
     );
+    redraw(this.root, [view], { keepFocus });
   }
 
   private renderCrumbs() {
@@ -154,9 +159,13 @@ class EmailView {
       const name = a.filename || `attachment-${i + 1}`;
       const nestedType = detectFileType(name, a.mimeType, new Uint8Array(a.content));
       const open = nestedType
-        ? h('button', { type: 'button', onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
+        ? h('button', { type: 'button', 'data-focus': `open-${i}`, onclick: () => this.openAttached(name, a, nestedType) }, 'Open')
         : canPreview(a) &&
-          h('button', { type: 'button', onclick: () => this.togglePreview(a) }, this.preview === a ? 'Hide' : 'Preview');
+          h(
+            'button',
+            { type: 'button', 'data-focus': `preview-${i}`, onclick: () => this.togglePreview(a) },
+            this.preview === a ? 'Hide' : 'Preview',
+          );
       return h(
         'li',
         {},
@@ -168,7 +177,7 @@ class EmailView {
     return h('section', { class: 'attachments' }, h('ul', {}, ...items), this.preview && renderPreview(this.preview));
   }
 
-  private renderTabs() {
+  private renderTabs(email: EmailMessage) {
     const tabs: [Tab, string][] = [
       ['message', 'Message'],
       ['text', 'Plain text'],
@@ -176,13 +185,7 @@ class EmailView {
       ['headers', 'All headers'],
       ['source', 'Source'],
     ];
-    return h(
-      'nav',
-      { class: 'tabs' },
-      ...tabs.map(([id, label]) =>
-        h('button', { type: 'button', class: id === this.tab ? 'active' : '', onclick: () => this.showTab(id) }, label),
-      ),
-    );
+    return renderTabs(tabs, this.tab, (tab) => this.showTab(tab), this.renderTab(email));
   }
 
   private renderTab(email: EmailMessage) {
@@ -209,6 +212,7 @@ class EmailView {
   private renderMessage(email: EmailMessage) {
     if (!email.html) return h('pre', { class: 'panel' }, email.text ?? '');
     return renderHtmlFrame(email.html, email.attachments, {
+      title: 'Message',
       allowRemote: this.allowRemote,
       onLoadRemote: () => this.loadRemoteContent(),
       notice:
