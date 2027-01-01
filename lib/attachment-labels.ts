@@ -1,7 +1,8 @@
 import { ATTACHMENT_ITEM, ATTACHMENT_LABELS, NAME_BUTTON_TESTID as nameButton } from '@/config';
 import { matchFileType } from './file-types';
+import { i18n } from '#i18n';
 
-const { tooltipSelector, preview, downloadOrPreview } = ATTACHMENT_LABELS;
+const { tooltipSelector } = ATTACHMENT_LABELS;
 export const NAME_BUTTON_SELECTOR = `[data-testid^="${nameButton.prefix}"][data-testid$="${nameButton.suffix}"]`;
 const ITEM_SELECTOR = `[data-testid="${ATTACHMENT_ITEM.testid}"]`;
 /** What opens an attachment in Proton: its name, or the file-type icon before it. */
@@ -29,10 +30,10 @@ export function downloadInsteadOf(button: Element): HTMLElement | null {
 
 /** The words we put before a file's name in its label, if not Proton's (see config.ts). */
 export function attachmentLabel(filename: string): string | undefined {
-  if (matchFileType(filename, '')) return preview;
+  if (matchFileType(filename, '')) return i18n.t('label.preview');
   // Attachments sent without an extension may arrive with .bin added. detectFileType may find an
   // email or web page in these after the click.
-  if (/\.bin$/i.test(filename) || !/\.\w{1,10}$/.test(filename)) return downloadOrPreview;
+  if (/\.bin$/i.test(filename) || !/\.\w{1,10}$/.test(filename)) return i18n.t('label.downloadOrPreview');
   return undefined;
 }
 

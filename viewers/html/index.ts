@@ -1,4 +1,5 @@
 import { h, redraw } from '@/lib/dom';
+import { i18n } from '#i18n';
 import { decodeText } from '@/lib/text';
 import { renderHtmlFrame } from '../html-frame';
 import sharedCss from '../shared.css?inline';
@@ -18,30 +19,20 @@ export const htmlViewer: Viewer = {
     let allowRemote = false;
 
     const tabs: [Tab, string][] = [
-      ['page', 'Page'],
-      ['source', 'Source'],
+      ['page', i18n.t('tab.page')],
+      ['source', i18n.t('tab.source')],
     ];
     const draw = (): void =>
       redraw(root, [
         h(
           'div',
           { class: 'page' },
-          h(
-            'p',
-            { class: 'note' },
-            "Scripts don't run here. Web pages sent as attachments are often used to fake sign-in pages. Only enter a password or card details on a site it links to if you trust the sender.",
-          ),
+          h('p', { class: 'note' }, i18n.t('pageWarning')),
           redirect &&
             h(
               'div',
               { class: 'notice' },
-              h(
-                'span',
-                {},
-                'This page tries to send you to ',
-                h('a', { href: redirect, target: '_blank', rel: 'noopener noreferrer' }, redirect),
-                '. That was blocked, so you can check the address before opening it.',
-              ),
+              h('span', {}, ...withLink(i18n.t('pageRedirect', { link: LINK }), h('a', { href: redirect, target: '_blank', rel: 'noopener noreferrer' }, redirect))),
             ),
           ...renderTabs(
             tabs,
@@ -49,11 +40,10 @@ export const htmlViewer: Viewer = {
             (id) => ((tab = id), draw()),
             tab === 'page'
               ? renderHtmlFrame(html, [], {
-                  title: 'Web page',
+                  title: i18n.t('frame.webPage'),
                   allowRemote,
                   onLoadRemote: () => ((allowRemote = true), draw()),
-                  notice:
-                    "Remote content is blocked. Loading it may tell the sender you opened this file, and your IP address (Proton's image proxy doesn't apply here). Scripts still won't run.",
+                  notice: i18n.t('remoteBlocked.page'),
                 })
               : h('pre', { class: 'panel' }, html),
           ),
@@ -62,6 +52,14 @@ export const htmlViewer: Viewer = {
     draw();
   },
 };
+
+// Stands in for the link in the translated text, so the text can put the link anywhere.
+const LINK = '\u0001';
+
+function withLink(text: string, link: Node) {
+  const [before, after] = text.split(LINK);
+  return [before ?? '', link, after ?? ''];
+}
 
 /** Decodes as a browser would: by byte-order mark, then the page's declared charset, otherwise a guess (see decodeText). */
 export function decodeHtml(bytes: Uint8Array): string {

@@ -3,6 +3,7 @@ import msgreader, { type FieldsData } from '@kenjiuno/msgreader';
 import { Buffer } from 'buffer';
 import PostalMime, { type Mailbox } from 'postal-mime';
 import { deEncapsulateSync } from 'rtf-stream-parser';
+import { i18n } from '#i18n';
 import type { EmailAttachment, EmailMessage } from './model';
 
 // rtf-stream-parser expects Node's global Buffer.
@@ -40,7 +41,7 @@ export async function readMsg(bytes: Uint8Array): Promise<EmailMessage> {
     };
   } catch {
     // msgreader's errors, such as "Offset is outside the bounds of the DataView", mean nothing to people.
-    throw new Error("It's damaged, or isn't an Outlook message.");
+    throw new Error(i18n.t('file.damaged'));
   }
 }
 

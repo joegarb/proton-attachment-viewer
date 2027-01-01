@@ -1,5 +1,6 @@
 import { bytesToBase64 } from '@/lib/base64';
 import { h } from '@/lib/dom';
+import { i18n } from '#i18n';
 import type { EmailAttachment } from './email/model';
 
 const REMOTE_URL = /^\s*(?:https?:)?\/\//i;
@@ -127,7 +128,7 @@ export function renderHtmlFrame(
   const remoteNotice =
     !allowRemote &&
     hasRemoteContentOnce(html) &&
-    h('div', { class: 'notice' }, notice, h('button', { type: 'button', onclick: onLoadRemote }, 'Load remote content'));
+    h('div', { class: 'notice' }, notice, h('button', { type: 'button', onclick: onLoadRemote }, i18n.t('loadRemoteContent')));
   const frame = h('iframe', {
     title,
     class: 'html-frame',
